@@ -4,16 +4,25 @@
 **Course:** Big Data Analytics (22AIE312)
 
 
-## Abstract
-
-HDFS keeps the metadata of every file and block in NameNode memory, so millions of small files exhaust it. Archives reduce the number of objects, but they usually pack files by arrival order or path and ignore which files are read together. This project mines the HDFS audit log for files that are opened together and uses the result to decide where newly arriving files are placed. The grouping is re-mined before each new batch, and sealed containers are never rewritten. On 100,000 synthetic IoT files, the method read 1.91 blocks per job, against 6.57 for our approximation of the CPE 2024 archive and 27.11 for unmerged files. With one native HDFS client for all formats, a job took 3.4 ms, against 49.3 ms for Hadoop Archives (HAR). On two small real-content datasets it was still the fastest method, but it did not read the fewest blocks. All access patterns were simulated.
+## 1. Problem ID
 
 
-## 1. Introduction and Problem Statement
+**Table 1. Problem summary**
 
-A small file costs the NameNode at least one file object and one block object, whatever its size. The usual rule of thumb is 150 bytes per object, or about 300 bytes per small file. Five million files of 1–10 KB therefore need roughly 1.5 GB of NameNode memory for a few tens of gigabytes of data. Reading them is also slow, because each file needs its own open request and block read.
+| Item | Details |
+|---|---|
+| Problem ID | BD-18 |
+| Title | Online Co-Access-Driven Small-File Merging |
+| Base paper | Liu, Jin, Wang & Li (2024), An Archive-Based Method for Efficiently Handling Small File Problems in HDFS, Concurrency and Computation: Practice and Experience (Wiley). https://doi.org/10.1002/cpe.8260 |
+| Limitation of the base paper | Files are merged in a separate archiving step that does not consider which files are read together, and continuously arriving files (IoT, logs) need re-archiving. |
+| Novelty | Mine HDFS audit logs for co-access patterns and cluster newly arriving small files incrementally, so that files read together share a block and old archives are never rebuilt. |
+| Metrics | NameNode memory, blocks read per job, merge overhead (also latency and throughput) |
+| Scope rule | Read performance is measured without prefetching |
+| Syllabus unit | Unit 1: HDFS, processing data with Hadoop |
 
-The base paper, Liu et al. [1], merges small files into archives. Our problem statement identifies two limits of this approach: merging is not driven by which files are accessed together, and continuously arriving files need re-archiving. We address both by mining co-access patterns from HDFS audit logs and incrementally clustering new files, so that files read together are stored close together.
+HDFS keeps the metadata of every file and block in NameNode memory. A small file costs at least one file object and one block object whatever its size, about 300 bytes by the usual rule of thumb, so millions of 1–10 KB files exhaust the NameNode long before the disks are full. Reading them is also slow, because every file needs its own open request and block read.
+
+Archives reduce the number of objects, but they pack files by arrival order or directory and ignore which files are read together. A job that needs 30 related files may still open many archives. Static archives must also be rebuilt as new files arrive. This project addresses both problems.
 
 The objectives were:
 
@@ -21,34 +30,38 @@ The objectives were:
 1. Mine HDFS audit logs for co-access patterns.
 1. Merge newly arriving files incrementally, using the mined clusters.
 1. Evaluate NameNode memory, blocks read per job and merge overhead, without prefetching.
-
-## 2. Related Work and Research Gap
-
-The separate literature survey reviews 21 papers. Four matter most here. Liu et al. [1] provide the archive baseline. Chettaoui and Hkiri [2] merge files by correlation, using file size, request counts and clients, but it is unclear whether their method handles continuous arrivals without rebuilding archives. Mao and Hristidis [3] show the value of compaction that touches little existing data. Baek and Park [4] study memory-aware metadata management in Hadoop. None of the surveyed papers combines access-driven merging, incremental arrival handling, and joint reporting of NameNode memory and read performance. That combination is the gap this project targets.
+Of the 21 papers in our literature survey, only Chettaoui and Hkiri [2] merge small files by access correlation, and it is unclear whether their method handles continuous arrivals without rebuilding archives. Incremental compaction [3] and memory-aware metadata management [4] are studied separately. No surveyed work combines access-driven merging, incremental arrival handling and joint reporting of NameNode memory and read performance, which is the gap this project targets.
 
 
-### Problem formulation
+## 2. Methodology
+
+
+![Block diagram of the proposed system](docs/block_diagram.png)
+
+*Figure 1. Block diagram of the proposed system*
+
+The system works in a loop (Figure 1). Small files arrive in batches and are first stored in HDFS as ordinary files. Analytics jobs read them, and HDFS writes every file open to its audit log. Before the next batch is merged, the miner turns the newest log entries into groups of files that are read together. The merger then writes the batch into one new container, with the files of each group next to each other. Older containers are never touched.
+
+
+### 2.1 Audit-log mining
+
+The miner reads the cmd=open entries of the HDFS audit log. A silence of more than 0.6 seconds ends a session, which represents one job. It counts how often each pair of sensors appears in the same session, then joins the strongest pairs first (greedy union). A pair needs at least three sessions of support, and a cluster may hold at most 20 sensors. In the real-content datasets, a “sensor” is an article or an image album.
+
+
+### 2.2 Incremental merging with online re-mining
+
+The first 70% of the time slices form the initial batch, and the rest arrive in three further batches. Before each new batch is merged, the miner reads the newest part of the audit log and updates the clusters. Recent evidence has priority; sensors not seen recently keep their older grouping. Files are then written to a new container, ordered by cluster and time, and an index records each file’s container, offset and length. Existing containers are left alone. The static variant, coaccess, mines the history once and never updates it, which shows what online re-mining adds.
+
+
+### 2.3 Problem formulation
 
 Each small file is assigned to exactly one archive so as to minimise J = w1·M + w2·L + w3·R. In the evaluation, M is the number of NameNode objects relative to raw HDFS, L is the blocks read per job relative to raw HDFS, and R is the sealed bytes rewritten relative to an archive that is rebuilt for every batch. We use equal weights of 1/3. Sealed archives may not be rewritten, placement may use only past information, and prefetching is not allowed.
 
 
-## 3. Method
+### 2.4 Methods compared
 
 
-### 3.1 Audit-log mining
-
-The miner reads the cmd=open entries of the HDFS audit log. A silence of more than 0.6 seconds ends a session, which represents one job. It counts how often each pair of sensors appears in the same session, then joins the strongest pairs first. A pair needs at least three sessions of support, and a cluster may hold at most 20 sensors. In the real-content datasets, a “sensor” is an article or an image album.
-
-
-### 3.2 Incremental merging with online re-mining
-
-The first 70% of the time slices form the initial batch, and the rest arrive in three further batches. Before each new batch is merged, the miner reads the newest part of the audit log and updates the clusters. Recent evidence has priority; sensors not seen recently keep their older grouping. Files are then written to a new container, ordered by cluster and time. Existing containers are left alone. The static variant, coaccess, mines the history once and never updates it, which shows what online re-mining adds.
-
-
-### 3.3 Baselines
-
-
-**Table 1. Methods compared**
+**Table 2. Methods compared**
 
 | Method | Description |
 |---|---|
@@ -64,12 +77,48 @@ The first 70% of the time slices form the initial batch, and the rest arrive in 
 The full text of the base paper was not available to us. The cpe2024 baseline is built from the paper’s abstract, so its block limit, bucket size and other details are our own choices. It should be read as an approximation, and its results are not the authors’ published results.
 
 
+## 3. Dataset
+
+
+**Table 3. Datasets**
+
+| Dataset | Link | Used in the project |
+|---|---|---|
+| Synthetic IoT sensor files | Generated by gen_data.py in our repository | 100 to 1,000 sensors × 20 to 100 time slices; 2,000, 20,000 and 100,000 files |
+| WikiText-2 (Wikipedia articles) | https://huggingface.co/datasets/Salesforce/wikitext (file used: https://raw.githubusercontent.com/pytorch/examples/main/word_language_model/data/wikitext-2/train.txt) | 100 articles × 20 chunks = 2,000 files |
+| CIFAR-10 images | https://www.cs.toronto.edu/~kriz/cifar.html | 100 albums × 20 images = 2,000 files |
+
+
+### 3.1 Description
+
+Synthetic IoT: each file is one reading of one sensor at one time slice, a JSON record of random size between 1 and 10 KB. This matches the problem statement’s synthetic IoT sensor files. Sensors are secretly grouped into analytics tasks of ten sensors that are always read together. The grouping is used only to create the workload and to score the miner, never by the merger. The share of tasks whose sensors are neighbours in the directory order (locality) is 0.3 by default.
+
+WikiText-2 is a standard language-modelling corpus of good-quality Wikipedia articles [5]. CIFAR-10 contains 60,000 colour images of 32 × 32 pixels in ten object classes [6]. We used them so the merged files contain real text and real images, as the problem statement asks for split Wikipedia pages and an image dataset.
+
+
+### 3.2 Preprocessing
+
+- IoT: no preprocessing; files are generated with a fixed random seed (42), so every run produces identical files.
+- Wikipedia: the training file is split into articles at top-level headings (“= Title =”). Articles shorter than 3,000 characters are dropped and the 100 longest are kept. Each article is cut into 20 consecutive chunks of 1–8 KB, and each chunk gets a one-line header with the title and part number. Groups of ten articles form the tasks (grouped by length rank, not topic).
+- Images: the first two CIFAR-10 training batches are loaded, and the first 200 images of each class are kept. They are converted from raw pixel arrays to PNG files of about 2 KB, and stored as 10 albums of 20 images per class. The ten albums of one class form one task.
+- All datasets: files are stored as s<sensor>/t<slice> so that every dataset uses the same pipeline. The first 70% of slices are the initial batch; the rest arrive in three batches.
+- Workload: each job reads ten related sensors over three consecutive slices (about 27 files), skips 10% of them at random, and 5% of jobs read one unrelated file. When new data arrives, half of the tasks change their sensors (drift).
+
 ## 4. Experimental Setup
 
-The experiments ran on a single-node Hadoop 3.5.0 cluster with Java 17 on Ubuntu 24.04 under WSL2. The HDFS block size was reduced to 1 MiB so that these datasets still span many blocks.
+
+**Table 4. Software and hardware**
+
+| Item | Value |
+|---|---|
+| Hadoop | 3.5.0, single node (NameNode, DataNode, SecondaryNameNode) |
+| Java / Python | OpenJDK 17 / Python 3.12 (requests, matplotlib) |
+| Operating system | Ubuntu 24.04 on WSL2, Windows 11 laptop |
+| Machine | 12 logical CPU cores, 7 GB RAM available to WSL |
+| HDFS settings | Block size 1 MiB (scaled down so the datasets span many blocks), replication 1, audit logging on |
 
 
-**Table 2. Datasets and runs**
+**Table 5. Runs**
 
 | Run | Files | Size (MB) | Content |
 |---|---|---|---|
@@ -79,18 +128,18 @@ The experiments ran on a single-node Hadoop 3.5.0 cluster with Java 17 on Ubuntu
 | wiki | 2,000 | 4.5 | Text chunks from 100 WikiText-2 articles |
 | images | 2,000 | 4.5 | CIFAR-10 images saved as PNG |
 
-Each job reads about 27 files: ten related sensors over three consecutive time slices, with 10% of files skipped at random. Training jobs see only the initial batch. When new data arrives, half of the tasks change the sensors they read, which we call drift. Evaluation jobs cover old and new data and are identical for all methods. Adjacent files are fetched in one request only if both were requested.
+Training jobs see only the initial batch. Evaluation jobs cover old and new data and are identical for all methods. Adjacent files are fetched in one request only if both were requested, so nothing is read ahead.
 
 Two readers were used. The first is a Python WebHDFS client, which ran all eight experiments. The second is a native Java HDFS client, which can also open HAR and SequenceFile. It ran on five of the runs, with one discarded warm-up pass and three measured passes. Times from the two clients should not be compared with each other.
 
 
-## 5. Results
+## 5. Results and Discussion
 
 
 ### 5.1 Mining accuracy
 
 
-**Table 3. Clustering accuracy against the true task groups**
+**Table 6. Clustering accuracy against the true task groups**
 
 | Run | Static, before drift (P / R) | Static, after drift (P / R) | Online, last batch (P / R) |
 |---|---|---|---|
@@ -106,7 +155,7 @@ The miner recovered the original groups almost perfectly; recall was 0.978 on th
 ### 5.2 Main results
 
 
-**Table 4. Results with 20,000 files (WebHDFS reader)**
+**Table 7. Results with 20,000 files (WebHDFS reader)**
 
 | Method | NameNode objects | Blocks / job | Blocks / job, new data | Latency (ms) | MB/s | Merge (s) | Cost J |
 |---|---|---|---|---|---|---|---|
@@ -118,7 +167,7 @@ The miner recovered the original groups almost perfectly; recall was 0.978 on th
 | online | 114 | 1.56 | 2.37 | 18.1 | 8.47 | 12.2 | 0.0201 |
 
 
-**Table 5. Results with 100,000 files (WebHDFS reader)**
+**Table 8. Results with 100,000 files (WebHDFS reader)**
 
 | Method | NameNode objects | Blocks / job | Blocks / job, new data | Latency (ms) | MB/s | Merge (s) | Cost J |
 |---|---|---|---|---|---|---|---|
@@ -134,13 +183,13 @@ On the large run, online read 70.9% fewer blocks per job than cpe2024 and 27.9% 
 
 ![Blocks read per job at three dataset sizes](results/summary_all/scale_blocks.png)
 
-*Figure 1. Blocks read per job at three dataset sizes*
+*Figure 2. Blocks read per job at three dataset sizes*
 
 
 ### 5.3 Real HAR and SequenceFile baselines
 
 
-**Table 6. All formats read with the same native Java client, 20,000 files**
+**Table 9. All formats read with the same native Java client, 20,000 files**
 
 | Method | NameNode objects | Blocks / job | Latency, median (ms) | Latency, range (ms) | Build (s) |
 |---|---|---|---|---|---|
@@ -155,7 +204,7 @@ On the large run, online read 70.9% fewer blocks per job than cpe2024 and 27.9% 
 | online | 114 | 1.56 | 2.6 | 2.5–2.6 | 12.2 |
 
 
-**Table 7. All formats read with the same native Java client, 100,000 files**
+**Table 10. All formats read with the same native Java client, 100,000 files**
 
 | Method | NameNode objects | Blocks / job | Latency, median (ms) | Latency, range (ms) | Build (s) |
 |---|---|---|---|---|---|
@@ -174,13 +223,13 @@ HAR saved NameNode memory but not time: at 20,000 files it took 31.2 ms per job,
 
 ![Latency per job with the native Java client](results/summary_all/real_formats_latency.png)
 
-*Figure 2. Latency per job with the native Java client*
+*Figure 3. Latency per job with the native Java client*
 
 
 ### 5.4 Effect of path locality and drift
 
 
-**Table 8. Blocks per job at 20,000 files under different workloads**
+**Table 11. Blocks per job at 20,000 files under different workloads**
 
 | Method | Locality 0 | Locality 0.3 | Locality 0.8 | No drift (locality 0.3) |
 |---|---|---|---|---|
@@ -196,13 +245,13 @@ Locality is the share of tasks whose sensors are neighbours in the directory ord
 
 ![Blocks read per job on newly arrived data, with and without drift](results/summary_all/drift_blocks_new.png)
 
-*Figure 3. Blocks read per job on newly arrived data, with and without drift*
+*Figure 4. Blocks read per job on newly arrived data, with and without drift*
 
 
 ### 5.5 Wikipedia and image data
 
 
-**Table 9. Real file content, 2,000 files each (latency from the native client)**
+**Table 12. Real file content, 2,000 files each (latency from the native client)**
 
 | Method | Wiki blocks / job | Wiki latency (ms) | Wiki J | Images blocks / job | Images latency (ms) | Images J |
 |---|---|---|---|---|---|---|
@@ -223,7 +272,7 @@ Only the file content is real in these runs. The jobs are simulated. Wikipedia a
 The object counts above are often converted to memory at 150 bytes each. To check this, we copied each 20,000-file layout into an empty folder and compared the live objects in the NameNode heap before and after. Merged layouts were copied 20 times and averaged, because a single copy is too small to measure.
 
 
-**Table 10. Estimated and measured NameNode heap per layout, 20,000 files**
+**Table 13. Estimated and measured NameNode heap per layout, 20,000 files**
 
 | Layout | Objects | Estimate at 150 B (KB) | Measured: file, dir and block objects (KB) | Measured: total live heap change (KB) |
 |---|---|---|---|---|
@@ -266,23 +315,16 @@ The project shows that audit logs contain enough information to place co-accesse
 The next steps are to test with real audit logs, use Spark readers, implement the base paper from its full text, and store the index inside the containers.
 
 
-## References
+## 8. GitHub Repository
 
-[1] Liu, Jin, Wang, & Li. (2024). An archive-based method for efficiently handling small file problems in HDFS. Concurrency and Computation: Practice and Experience. https://doi.org/10.1002/cpe.8260
+Committed version: https://github.com/<your-username>/bd18-small-file-merging
 
-[2] Chettaoui, H., & Hkiri, F. (2025). Correlation aware solution for merging small files based on similarity and clustering in HDFS. The Journal of Supercomputing, 81(15). https://doi.org/10.1007/s11227-025-07946-9
-
-[3] Mao, Q., & Hristidis, V. (2025). Enhancing LSM trees merge efficiency via coordinated sorted runs partitioning. Journal of Big Data, 12, Article 252. https://doi.org/10.1186/s40537-025-01298-0
-
-[4] Baek, Y., & Park, J. K. (2026). MARS: Memory-aware metadata management for scalable Hadoop systems. WSEAS Transactions on Computer Research, 14, 208–214. https://doi.org/10.37394/232018.2026.14.18
-
-
-## Appendix: Files and How to Reproduce
+The repository holds all code, the result files of every run, the charts, this report and an interactive results website (dashboard/index.html). The website can be opened in any browser, or online through GitHub Pages.
 
 With HDFS running, use ./run_experiment.sh small for one full run, ./run_real.sh wiki or ./run_real.sh images for the real-content data, and ./run_final_checks.sh for the additional baselines and checks.
 
 
-**Table 11. Project files**
+**Table 14. Project files**
 
 | File | Purpose |
 |---|---|
@@ -295,3 +337,18 @@ With HDFS running, use ./run_experiment.sh small for one full run, ./run_real.sh
 | measure_heap.py | NameNode heap measurement |
 | verify_sealed.py | Checks that sealed containers were not rewritten |
 | make_report.py | Builds this report from the result files |
+
+
+## References
+
+[1] Liu, Jin, Wang, & Li. (2024). An archive-based method for efficiently handling small file problems in HDFS. Concurrency and Computation: Practice and Experience. https://doi.org/10.1002/cpe.8260
+
+[2] Chettaoui, H., & Hkiri, F. (2025). Correlation aware solution for merging small files based on similarity and clustering in HDFS. The Journal of Supercomputing, 81(15). https://doi.org/10.1007/s11227-025-07946-9
+
+[3] Mao, Q., & Hristidis, V. (2025). Enhancing LSM trees merge efficiency via coordinated sorted runs partitioning. Journal of Big Data, 12, Article 252. https://doi.org/10.1186/s40537-025-01298-0
+
+[4] Baek, Y., & Park, J. K. (2026). MARS: Memory-aware metadata management for scalable Hadoop systems. WSEAS Transactions on Computer Research, 14, 208–214. https://doi.org/10.37394/232018.2026.14.18
+
+[5] Merity, S., Xiong, C., Bradbury, J., & Socher, R. (2016). Pointer sentinel mixture models (WikiText). arXiv:1609.07843.
+
+[6] Krizhevsky, A. (2009). Learning multiple layers of features from tiny images (CIFAR-10). University of Toronto.
