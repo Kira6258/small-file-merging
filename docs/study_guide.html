@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BD-18 Complete Study Guide</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 20mm 17mm; @bottom-center { content: counter(page); font: 9pt Cambria, serif; color: #666; } }
+body { font: 10.6pt/1.5 Cambria, Georgia, serif; font-variant-numeric: lining-nums; color: #1a1a1a; margin: 0; }
+h1 { font: 700 21pt/1.2 "Segoe UI", Arial, sans-serif; margin: 0 0 6pt; }
+h2 { font: 700 15pt/1.25 "Segoe UI", Arial, sans-serif; margin: 20pt 0 6pt; border-bottom: 1.5pt solid #257de0; padding-bottom: 3pt; break-after: avoid; }
+h3 { font: 700 12pt/1.3 "Segoe UI", Arial, sans-serif; margin: 14pt 0 4pt; break-after: avoid; }
+h4 { font: 700 10.8pt/1.3 "Segoe UI", Arial, sans-serif; margin: 10pt 0 3pt; break-after: avoid; color: #333; }
+.part { break-before: page; font: 700 11pt "Segoe UI", Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #257de0; margin: 0 0 2pt; }
+.part + h2 { margin-top: 2pt; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 6pt; padding-left: 20pt; } li { margin: 1.5pt 0; }
+code { font: 9.2pt Consolas, "Courier New", monospace; background: #f1f3f5; padding: 0 2pt; border-radius: 2pt; }
+pre { font: 8.6pt/1.42 Consolas, "Courier New", monospace; background: #f6f7f9; border: 0.75pt solid #dde1e6; border-left: 3pt solid #257de0; padding: 6pt 8pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
+pre code { background: none; padding: 0; font-size: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 9pt; font-size: 9.4pt; break-inside: avoid; }
+th, td { border: 0.6pt solid #c9ced4; padding: 2.5pt 5pt; text-align: left; vertical-align: top; }
+th { background: #eef3fa; font-family: "Segoe UI", Arial, sans-serif; font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.me td { font-weight: 700; background: #f2f8ff; }
+.box { border: 0.8pt solid #9cc3ef; background: #f3f8fe; border-radius: 4pt; padding: 7pt 10pt; margin: 6pt 0 10pt; break-inside: avoid; }
+.box.warn { border-color: #e6b36a; background: #fff8ec; }
+.box.say { border-color: #7cc19a; background: #f1faf4; }
+.box b.t { display: block; font-family: "Segoe UI", Arial, sans-serif; margin-bottom: 2pt; }
+.q { margin: 7pt 0 0; font-weight: 700; break-after: avoid; }
+.a { margin: 1pt 0 5pt 12pt; }
+img { max-width: 100%; display: block; margin: 6pt auto; }
+.cap { text-align: center; font-size: 9pt; color: #555; margin-top: -2pt; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.cover .sub { font: 13pt "Segoe UI", Arial, sans-serif; color: #444; margin: 6pt 0 30pt; }
+.cover .who { font-size: 11pt; line-height: 1.7; }
+.toc { columns: 2; column-gap: 18pt; font-size: 10pt; } .toc div { break-inside: avoid; margin: 1.5pt 0; }
+.toc .p { font-weight: 700; margin-top: 6pt; font-family: "Segoe UI", Arial, sans-serif; }
+.small { font-size: 9pt; color: #555; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div style="font:600 12pt 'Segoe UI',Arial,sans-serif;letter-spacing:.14em;color:#257de0">BD-18 · COMPLETE STUDY GUIDE</div>
+  <h1 style="font-size:28pt;margin-top:10pt">Online Co-Access-Driven<br>Small-File Merging in HDFS</h1>
+  <div class="sub">Everything about the project: the background, the idea, every script line by line,<br>every result, and the answers to the What / Why / How / When / Where / Who questions</div>
+  <div class="who">Team 37 · Big Data Analytics (22AIE312)<br>BJ Kiranesh (CH.SC.U4AIE24006) · Parinitha Kandula (CH.SC.U4AIE24052)</div>
+</div>
+
+<h2 style="margin-top:0">Contents</h2>
+<div class="toc">
+<div class="p">Part A · The big picture</div>
+<div>1. How to read this guide</div><div>2. The project in one minute</div><div>3. Background: Hadoop and HDFS from zero</div><div>4. The small-file problem</div><div>5. The base paper and the research gap</div><div>6. Our idea and what is new</div>
+<div class="p">Part B · The design</div>
+<div>7. The block diagram, box by box</div><div>8. The data model: sensors, time slices, batches</div><div>9. Simulating users: tasks, jobs, drift</div><div>10. Audit-log mining, with a worked example</div><div>11. Online re-mining</div><div>12. Merging and the index</div><div>13. How a merged file is read</div><div>14. The methods compared</div><div>15. Metrics and the cost J</div>
+<div class="p">Part C · The code, file by file</div>
+<div>16. Folder layout and run order</div><div>17. common.py</div><div>18. gen_data.py</div><div>19. gen_real_data.py</div><div>20. workload.py</div><div>21. mine.py</div><div>22. build_layouts.py</div><div>23. evaluate.py</div><div>24. real_formats.py + FormatBench.java</div><div>25. measure_heap.py</div><div>26. verify_sealed.py</div><div>27. Shell scripts</div><div>28. plot, aggregate, report, website</div>
+<div class="p">Part D · Setup and results</div>
+<div>29. Experimental setup</div><div>30. Mining accuracy</div><div>31. Main results</div><div>32. Real HAR and SequenceFile</div><div>33. Locality and drift</div><div>34. Real-content datasets</div><div>35. NameNode memory</div><div>36. Merge overhead and the rewrite check</div>
+<div class="p">Part E · Defending the project</div>
+<div>37. Limitations, said honestly</div><div>38. Question bank (90+ questions)</div><div>39. Numbers to remember</div><div>40. Glossary</div><div>41. Demo script</div>
+</div>
+
+<!-- ======================================================= PART A -->
+<div class="part">Part A · The big picture</div>
+<h2>1. How to read this guide</h2>
+<p>Read Part A first. It explains the problem in plain words, and you need it before anything else makes sense. Part B explains the design with small worked examples you can draw on a board. Part C goes through every script so that you can answer "show me where in the code you do X". Part D gives every result and what it means. Part E prepares you for the viva: limitations, a large question bank and the numbers to memorise.</p>
+<div class="box say"><b class="t">Green boxes = things you can say out loud</b>Short sentences you can use as they are in the viva.</div>
+<div class="box warn"><b class="t">Orange boxes = traps</b>Places where people get confused, or where the honest answer is "no" or "partly".</div>
+
+<h2>2. The project in one minute</h2>
+<div class="box say"><b class="t">The 60-second version</b>
+HDFS keeps the details of every file and every block in the RAM of one machine, the NameNode. Millions of tiny files, such as IoT sensor readings, therefore fill the NameNode's memory even though the data itself is small. Reading them is also slow, because every tiny file needs its own request.<br><br>
+The usual fix is to pack small files into big archive files. Our base paper (Liu et al., 2024) does that, but it packs files in the order they arrive and ignores which files are actually read together. A job that needs 30 related files may still have to open many archives and read many blocks.<br><br>
+Our idea: HDFS already writes an <b>audit log</b> line for every file that is opened. We <b>mine</b> that log to learn which files are read together. When new files arrive we pack the files that belong together <b>next to each other</b>. We <b>re-learn the groups before every new batch</b>, so the layout follows changing usage, and we <b>never rewrite old archives</b>.<br><br>
+At 100,000 files, NameNode objects dropped from 201,001 to 544. A typical job reads 1.91 blocks instead of 6.57 with the base-paper method, and with a native Java client it takes 3.4 ms, against 49.3 ms with Hadoop's own HAR archive.</div>
+
+<table>
+<tr><th>Question</th><th>One-line answer</th></tr>
+<tr><td><b>What</b> did we build?</td><td>A system that merges small HDFS files into large containers, grouping the files that are read together, decided by mining the HDFS audit log and re-mined online as new data arrives.</td></tr>
+<tr><td><b>Why</b>?</td><td>Small files waste NameNode memory and make reads slow. Existing archives fix the memory but not the read pattern.</td></tr>
+<tr><td><b>How</b>?</td><td>Audit log → sessions (jobs) → pair counts → clusters → each new batch written as one new container, sorted by cluster → index file → reads use offset and length.</td></tr>
+<tr><td><b>When</b> does it act?</td><td>Each time a new batch of small files arrives, after recent jobs have read them.</td></tr>
+<tr><td><b>Where</b> does it run?</td><td>On a single-node Hadoop 3.5.0 cluster in WSL2 Ubuntu on a laptop. The Python scripts talk to HDFS through WebHDFS and the <code>hdfs</code> command.</td></tr>
+<tr><td><b>Who</b> benefits?</td><td>Cluster administrators (less NameNode RAM) and analysts whose jobs read groups of small files (faster jobs).</td></tr>
+</table>
+
+<h2>3. Background: Hadoop and HDFS from zero</h2>
+<h3>3.1 What is Big Data and why a distributed file system?</h3>
+<p>When data is too large or arrives too fast for one machine, it is spread over many machines. A distributed file system makes those machines look like one big disk. <b>HDFS</b> (Hadoop Distributed File System) is the storage layer of Apache Hadoop. Spark, Hive and MapReduce read their input from it.</p>
+<h3>3.2 HDFS architecture</h3>
+<ul>
+<li><b>NameNode</b>: the master. It holds the whole <i>namespace</i> (every folder, every file, and the list of blocks of each file) <b>in its Java heap (RAM)</b>. It answers "where is file X?" and records every operation.</li>
+<li><b>DataNodes</b>: the workers. They store the actual data, as blocks on their local disks.</li>
+<li><b>Block</b>: HDFS cuts every file into fixed-size blocks (default 128 MB). A 5 KB file still has one block entry; it just uses 5 KB of disk.</li>
+<li><b>Replication</b>: each block is normally copied to 3 DataNodes for safety. We use 1 because we have one machine.</li>
+<li><b>Write once</b>: HDFS files can be created and appended to, but not edited in the middle. This is why "never rewrite old archives" matters.</li>
+</ul>
+<p>Reading a file: the client asks the NameNode for the block locations, then reads the bytes directly from a DataNode. With <b>WebHDFS</b> (the HTTP interface, port 9870) the client calls <code>GET /webhdfs/v1/path?op=OPEN&amp;offset=..&amp;length=..</code>. The NameNode answers with a redirect to a DataNode, which streams the bytes. So <b>every read request costs at least one NameNode round trip and one DataNode round trip</b>.</p>
+<h3>3.3 The audit log</h3>
+<p>The NameNode can write one line per file-system operation to <code>hdfs-audit.log</code>. We enabled it with <code>export HDFS_AUDIT_LOGGER=INFO,RFAAUDIT</code> in <code>hadoop-env.sh</code>. A real line from our log:</p>
+<pre>2026-12-13 11:43:26,416 INFO FSNamesystem.audit: allowed=true  ugi=kira (auth:SIMPLE)  ip=/127.0.0.1  cmd=open  src=/bd18_tiny/raw/s00000/t0011.json  dst=null  perm=null  proto=webhdfs</pre>
+<p>It tells us <b>when</b> (timestamp to the millisecond), <b>who</b> (ugi), <b>what</b> (<code>cmd=open</code>) and <b>which file</b> (<code>src</code>). That is all we need to learn which files are read together. It is a free signal: HDFS records it anyway, and we need no change to the applications.</p>
+<h3>3.4 Existing ways to merge small files</h3>
+<table>
+<tr><th>Technique</th><th>How it works</th><th>Weakness</th></tr>
+<tr><td><b>HAR</b> (Hadoop Archive)</td><td><code>hadoop archive</code> runs a MapReduce job that copies many files into <code>part-*</code> files plus two index files (<code>_masterindex</code>, <code>_index</code>). It is read through the <code>har://</code> file system.</td><td>Immutable: adding files means building a new archive. Every read goes through an extra index lookup, so it is slow.</td></tr>
+<tr><td><b>SequenceFile</b></td><td>A binary file of (key, value) records, here key = file name and value = file bytes.</td><td>No built-in index: finding one file means scanning from the start, unless you keep your own offset index.</td></tr>
+<tr><td><b>CombineFileInputFormat</b></td><td>Groups small files into one MapReduce input split.</td><td>Helps job start-up only; the NameNode still holds every file.</td></tr>
+<tr><td>HBase / MapFile</td><td>Store small files as rows or in a sorted, indexed file.</td><td>More systems to run; still no notion of which files are read together.</td></tr>
+</table>
+
+<h2>4. The small-file problem</h2>
+<h3>4.1 Memory</h3>
+<p>Each file, folder and block is a Java object in NameNode RAM, costing roughly <b>150 bytes each</b> (the usual rule of thumb). It does not matter if the file is 5 KB or 5 GB.</p>
+<pre>1 small file  = 1 file object + 1 block object  ≈ 300 bytes of NameNode RAM
+5,000,000 small files ≈ 10,000,000 objects × 150 B ≈ 1.5 GB of heap, for only ~27 GB of data
+Merged into 128 MB containers: ~27 GB / 128 MB ≈ 211 containers ≈ 0.06 MB of heap</pre>
+<p>NameNode RAM is the limit on how many files a whole cluster can hold, because there is one active NameNode. It also slows start-up, garbage collection and every metadata call.</p>
+<h3>4.2 Read performance</h3>
+<p>A job that reads 30 small files makes 30 separate open requests, each with a NameNode round trip and a DataNode connection. Reading the same 165 KB as one range from one container needs one request. This is why "files read together should sit together" matters.</p>
+<h3>4.3 Who has this problem?</h3>
+<p>IoT platforms (one reading per sensor per minute), log collection, image datasets for machine learning, web crawls, genomics and scientific instruments. They all produce millions of KB-sized files that arrive continuously.</p>
+
+<h2>5. The base paper and the research gap</h2>
+<p><b>Base paper:</b> Liu, Jin, Wang &amp; Li (2024), "An Archive-Based Method for Efficiently Handling Small File Problems in HDFS", <i>Concurrency and Computation: Practice and Experience</i>, doi 10.1002/cpe.8260. As described in its abstract, it appends small files to a writable archive file, seals the archive once it is full, and keeps the file metadata in a <b>dynamic hash</b> structure that grows its number of buckets as files are added.</p>
+<div class="box warn"><b class="t">Trap: did you implement the paper exactly?</b>No. The full paper is behind a paywall and we only had the abstract. Our <code>cpe2024</code> baseline follows that description: arrival-order append, sealing at 4 MiB, CRC32 hash buckets that double when full. The thresholds are our own choices, so always call it an <b>approximation</b> of the base paper.</div>
+<p><b>Limitation of the base paper:</b> it decides the layout from arrival order only. Files that are always read together can end up in different archives or far apart in one archive.</p>
+<p><b>Literature gap</b> (from our 21-paper survey): Chettaoui &amp; Hkiri (2025) group small files by similarity and correlation, but not online and not for continuous arrivals. Mao &amp; Hristidis (2025) study incremental merging (LSM compaction), but it rewrites data. Baek &amp; Park (2026) study NameNode metadata memory. <b>No surveyed work combines access-driven grouping, incremental arrival without rewriting, and reporting both NameNode memory and read cost.</b> That combination is our gap.</p>
+
+<h2>6. Our idea and what is new</h2>
+<ol>
+<li><b>Learn from the audit log.</b> The grouping comes from real reads, not from folder names or file types. No application changes are needed.</li>
+<li><b>Co-access clustering.</b> Files that are opened in the same job many times end up in the same cluster.</li>
+<li><b>Incremental micro-batch merging.</b> Each new batch becomes one new container, written once. Old containers are <b>sealed</b> and never rewritten (rewrite cost R = 0).</li>
+<li><b>Online re-mining.</b> Before each batch is merged, the newest reads are mined again, and recent evidence overrides old history. The layout therefore follows <b>workload drift</b> (users changing what they read together).</li>
+<li><b>Honest evaluation.</b> The same jobs run on every layout, with <b>no prefetching</b>, so any gain comes from the layout alone. We compare against real HAR and SequenceFile and measure NameNode heap directly.</li>
+</ol>
+<div class="box say"><b class="t">What is new, in one line</b>Merging small files is old. Choosing the groups from the audit log and keeping them up to date as new files arrive, without ever rebuilding old archives, is what is new.</div>
+
+<!-- ======================================================= PART B -->
+<div class="part">Part B · The design</div>
+<h2>7. The block diagram, box by box</h2>
+<img src="block_diagram.png" style="width:100%">
+<div class="cap">Figure 1. The pipeline. Boxes 3 → 4 → 5 → 6 repeat for every new batch.</div>
+<table>
+<tr><th>Box</th><th>What happens</th><th>Script</th></tr>
+<tr><td>1 Datasets</td><td>Create the small files: synthetic IoT JSON, WikiText-2 text chunks, CIFAR-10 PNG images. Each file is <code>s&lt;sensor&gt;/t&lt;time&gt;</code>.</td><td>gen_data.py, gen_real_data.py</td></tr>
+<tr><td>2 HDFS (raw)</td><td>Upload every file as a separate HDFS file: the "before" state.</td><td>run_experiment.sh (<code>hdfs dfs -put</code>)</td></tr>
+<tr><td>3 Jobs read files</td><td>Simulated analytics jobs read groups of about 27 related files. HDFS writes a <code>cmd=open</code> line for each.</td><td>workload.py</td></tr>
+<tr><td>4 Audit-log mining</td><td>Split the opens into sessions, count pairs, cluster greedily.</td><td>mine.py</td></tr>
+<tr><td>5 Online re-mining</td><td>Before each new batch: read the newest log lines and update the clusters (recent evidence first).</td><td>mine.online_clusters, called from build_layouts.py</td></tr>
+<tr><td>6 Incremental merge</td><td>Write the batch as ONE new container, files ordered by cluster then time. Record file → (container, offset, length).</td><td>build_layouts.py</td></tr>
+<tr><td>7 Evaluation</td><td>Run the same evaluation jobs on every layout and measure memory, blocks, latency, throughput, merge cost and J.</td><td>evaluate.py, real_formats.py, measure_heap.py, verify_sealed.py</td></tr>
+</table>
+
+<h2>8. The data model: sensors, time slices, batches</h2>
+<p>Every dataset is a grid: <b>S sensors × T time slices</b>, one small file per cell, stored at <code>s00042/t0017.json</code>. In the real-content runs a "sensor" is a Wikipedia article (and a time slice is one chunk of it) or an image album (and a time slice is one image).</p>
+<table>
+<tr><th>Scale</th><th class="n">S sensors</th><th class="n">T slices</th><th class="n">Files</th><th class="n">Initial slices (T_INIT)</th><th class="n">BATCH</th><th class="n">Batches</th><th class="n">Data</th></tr>
+<tr><td>tiny</td><td class="n">100</td><td class="n">20</td><td class="n">2,000</td><td class="n">14</td><td class="n">2</td><td class="n">4</td><td class="n">11.5 MB</td></tr>
+<tr><td>small</td><td class="n">400</td><td class="n">50</td><td class="n">20,000</td><td class="n">35</td><td class="n">5</td><td class="n">4</td><td class="n">112.5 MB</td></tr>
+<tr><td>large</td><td class="n">1,000</td><td class="n">100</td><td class="n">100,000</td><td class="n">70</td><td class="n">10</td><td class="n">4</td><td class="n">563.4 MB</td></tr>
+</table>
+<p><b>Arrival in batches.</b> Time slices arrive in order. Batch 0 is the history (slices 0 to T_INIT−1, 70% of the data). Batches 1, 2 and 3 each bring BATCH new slices. For large: batch 0 = t0–t69, batch 1 = t70–t79, batch 2 = t80–t89, batch 3 = t90–t99. The code computes this as <code>edges = [0, T_INIT, T_INIT+BATCH, ...]</code>.</p>
+<p><b>File sizes.</b> IoT files are 1–10 KB (mean ≈ 5.6 KB). A 1 MiB block therefore holds about 186 files.</p>
+<div class="box"><b class="t">Why 1 MiB blocks and not 128 MB?</b>Our largest dataset is 563 MB. With 128 MB blocks it would fit in about 5 blocks and every method would read 1 block, so there would be nothing to compare. Scaling the block down by the same factor as the data keeps the <b>ratio</b> of file size to block size realistic. 100,000 files × 5.6 KB on 1 MiB blocks behaves like about 13 million files on 128 MB blocks.</div>
+
+<h2>9. Simulating users: tasks, jobs and drift</h2>
+<p>We had no real production audit log, so we simulate users in a controlled way and keep the ground truth hidden from the merger.</p>
+<h4>Hidden tasks ("sets")</h4>
+<p>The sensors are split into groups of <b>SET_SIZE = 10</b>. Each group is one analytics task (for example "all sensors in building 7"), and a task always reads its 10 sensors together. <b>LOCALITY = 0.3</b> means 30% of the sets are consecutive sensor numbers (s0–s9, like sensors in one folder) and 70% are random sensors. This matters for the <code>path</code> baseline, which only works well when related files have neighbouring names.</p>
+<p>These groups are saved in <code>hidden_sets.json</code>. <b>Only the workload generator and the scoring code read it; the merger never does.</b> The merger has to discover the groups from the audit log.</p>
+<h4>A job</h4>
+<p>A job picks one task (popular tasks are picked more often, with weight 1/(i+1)<sup>0.8</sup>) and a window of <b>WIN = 3</b> consecutive time slices. It reads 10 sensors × 3 slices = 30 files. To add realistic noise, 10% of those files are skipped (about 27 remain) and 5% of jobs read one random stray file. The job pauses 1.0 s at the end.</p>
+<h4>Workload drift</h4>
+<p><b>DRIFT = 0.5</b>: for the newly arriving data, half of the tasks change their members. Their sensors are pooled and regrouped at random (<code>hidden_sets_v2.json</code>). This models analysts starting new studies. A layout learned only from the old history is then half wrong for new data, and this is exactly what online re-mining fixes.</p>
+<h4>Three kinds of jobs</h4>
+<table>
+<tr><th>Kind</th><th>Reads</th><th>Grouping used</th><th>Purpose</th><th class="n">tiny / small / large</th></tr>
+<tr><td>Training jobs</td><td>raw files, slices &lt; T_INIT</td><td>old sets</td><td>Fill the audit log with history</td><td class="n">150 / 600 / 1,500</td></tr>
+<tr><td>Live jobs</td><td>the newest raw files, before each batch is merged</td><td>drifted sets</td><td>Give online re-mining fresh evidence</td><td class="n">30 / 80 / 150 per batch</td></tr>
+<tr><td>Evaluation jobs</td><td>any slices; a window that touches new data uses drifted sets</td><td>both</td><td>The fixed test set, run on every layout</td><td class="n">60 / 300 / 500</td></tr>
+</table>
+
+<h2>10. Audit-log mining, with a worked example</h2>
+<p>Mining turns raw log lines into groups of sensors in four steps.</p>
+<h4>Step 1: parse</h4>
+<p>A regular expression keeps only <code>cmd=open</code> lines under the raw folder and extracts (timestamp, sensor number). Opens of merged containers are ignored.</p>
+<h4>Step 2: sessionise</h4>
+<p>Opens are sorted by time. A silence longer than <b>GAP = 0.6 s</b> starts a new session. Inside one job the reads are milliseconds apart, and between jobs there is a 1.0 s pause, so one session equals one job. A session is stored as the <b>set of sensors</b> it touched.</p>
+<h4>Step 3: count co-access pairs</h4>
+<p>For every session with 2 to 60 sensors, every pair of its sensors gets +1. Sessions with more than 60 sensors (for example a full backup scan) are ignored, because they would link everything with everything.</p>
+<h4>Step 4: greedy clustering (union-find)</h4>
+<p>Go through the pairs from the strongest count down. Stop when a count falls below <b>MIN_SUP = 3</b>. Join the two sensors' groups unless the joined group would exceed <b>MAX_SET = 20</b> sensors. Sensors that are never joined stay alone.</p>
+<div class="box"><b class="t">Worked example (draw this on the board)</b>
+<pre>audit log (open lines, simplified):
+10:00:00.10 s3   10:00:00.12 s7   10:00:00.15 s3      ← job 1
+   … 1.0 s silence …
+10:00:01.30 s3   10:00:01.31 s7   10:00:01.33 s9      ← job 2
+   … 1.0 s silence …
+10:00:02.50 s7   10:00:02.52 s3                       ← job 3
+   … 1.0 s silence …
+10:00:03.70 s3   10:00:03.71 s7                       ← job 4
+
+sessions:  {3,7}  {3,7,9}  {3,7}  {3,7}
+pairs:     (3,7) = 4    (3,9) = 1    (7,9) = 1
+MIN_SUP=3: (3,7) is joined; (3,9) and (7,9) are too weak (s9 was a stray read)
+clusters:  {3,7}  {9}  and every other sensor alone</pre></div>
+<p><b>Why "sensor" and not "file"?</b> New files have never been read, so we cannot learn about a file before it exists. But a new file <code>s3/t75</code> belongs to sensor 3, whose behaviour we know. Learning at sensor (folder) level is what lets us place files that have never been read.</p>
+<p><b>Union-find</b> keeps a <code>parent</code> array. <code>find(x)</code> follows parents to the group's root (with path halving, so it stays fast). Joining two groups sets one root's parent to the other. With <code>size</code> tracking it can refuse joins that would exceed MAX_SET. The cost is close to linear in the number of pairs.</p>
+<p><b>Scoring.</b> To report accuracy we compare the found clusters with the hidden sets as <b>pairs</b>. Precision = correct pairs found / all pairs found. Recall = correct pairs found / all true pairs. 1.000 / 1.000 means the groups were found exactly.</p>
+
+<h2>11. Online re-mining</h2>
+<p>Before batch <i>b</i> (b ≥ 1) is merged:</p>
+<ol>
+<li><b>Live jobs</b> read the newest raw files (the slices of this batch and a few before). These jobs follow the drifted grouping, as real users would after their interests change.</li>
+<li>The log lines between the start and end of the live jobs are parsed and sessionised and <b>added</b> to the recent sessions from earlier batches.</li>
+<li><code>online_clusters</code> runs the greedy clustering in <b>two stages of priority</b>:
+ <ul><li>Stage 1: pairs from <b>recent</b> sessions, with support ≥ <b>LIVE_MIN_SUP = 2</b> (lower, because the recent window is shorter).</li>
+ <li>Stage 2: pairs from the old <b>history</b> (support ≥ 3), but <b>only for sensors that were not seen recently</b>. A sensor with recent evidence follows the new evidence; a sensor with none keeps its old grouping.</li></ul></li>
+<li>The new map sensor → cluster is used <b>only for the batch being merged</b>. Older containers are not touched.</li>
+</ol>
+<div class="box warn"><b class="t">Trap: how are new files grouped if nobody has read them yet?</b>New files first sit in HDFS as ordinary raw files. Live jobs read them, which writes log lines, and only then is the batch merged. In a real system this is a small delay before merging (a "staging" folder), similar to how HBase keeps a memstore before flushing. A brand-new sensor with no history starts as its own group.</div>
+
+<h2>12. Merging and the index</h2>
+<p>Each layout method sorts the files of a batch with its own <b>sort key</b>, concatenates their bytes into one local file, uploads it to HDFS with a 1 MiB block size, and records every file's <b>(container path, offset, length)</b> in an index.</p>
+<table>
+<tr><th>Method</th><th>Sort key (f = [path, size, sensor, time])</th><th>Meaning</th></tr>
+<tr><td>arrival</td><td><code>(time, sensor)</code></td><td>All sensors of slice 0, then slice 1, …</td></tr>
+<tr><td>path</td><td><code>(sensor, time)</code></td><td>Folder order: all of s0, then all of s1 (what HAR does)</td></tr>
+<tr><td>cpe2024</td><td><code>(time, sensor)</code> + append + seal at 4 MiB</td><td>Base paper</td></tr>
+<tr><td>coaccess</td><td><code>(cluster, time // 12, time, sensor)</code>, clusters mined once</td><td>Our idea without updates</td></tr>
+<tr><td>online</td><td>same key, clusters re-mined before every batch</td><td>Our method</td></tr>
+</table>
+<div class="box"><b class="t">Worked example: 4 sensors, 2 slices; true groups A = {s0, s2}, B = {s1, s3}</b>
+<pre>arrival : s0t0 s1t0 s2t0 s3t0 | s0t1 s1t1 s2t1 s3t1
+path    : s0t0 s0t1 | s1t0 s1t1 | s2t0 s2t1 | s3t0 s3t1
+coaccess: [s0t0 s2t0 s0t1 s2t1] [s1t0 s3t0 s1t1 s3t1]
+           └──── group A ─────┘ └──── group B ─────┘
+A job for group A, slices 0–1, reads 4 files:
+  arrival  → 4 separate places          → 4 read requests
+  path     → 2 places (s0…, s2…)        → 2 read requests
+  coaccess → 1 contiguous range         → 1 read request</pre></div>
+<p><b>Why <code>time // 12</code> (BUCKET = 12)?</b> Inside a cluster we keep 12-slice chunks together. A job reads a 3-slice window, so its 10 sensors × 3 slices (about 165 KB) land inside one chunk and are contiguous. Without the bucket, a cluster's 70 history slices (10 sensors × 70 × 5.6 KB ≈ 4 MB) would be sorted only by time, which also works. The bucket makes the locality explicit and the containers stay ordered by time at a coarse level.</p>
+<p><b>The index.</b> <code>plan/&lt;run&gt;/index_&lt;method&gt;.json</code> maps every file name to <code>[container, offset, length]</code>. For example <code>"s00003/t0075.json": ["/bd18_large/large/layout_online/b01.bin", 412339, 6120]</code>. For 100,000 files it is about 8 MB of JSON.</p>
+<div class="box warn"><b class="t">Trap: where is the index stored?</b>In our prototype it is a local JSON file on the client. A production system would keep it in HDFS next to the containers, or in a key-value store such as HBase. HAR keeps it in <code>_index</code> inside the archive, and the base paper keeps it in hash buckets. The index lives <b>outside</b> NameNode RAM, which is the point: NameNode memory only holds the 4 containers and their blocks.</div>
+
+<h2>13. How a merged file is read</h2>
+<ol>
+<li>Look up the file in the index: (container, offset, length).</li>
+<li>Group the job's files by container and sort them by offset. <b>Exactly adjacent</b> ranges (one ends where the next begins) are joined into one request. There is no prefetching: we never read bytes that were not asked for.</li>
+<li>For each range: <code>GET /webhdfs/v1/&lt;container&gt;?op=OPEN&amp;offset=&lt;o&gt;&amp;length=&lt;n&gt;</code>. The NameNode redirects to the DataNode, which returns exactly n bytes.</li>
+</ol>
+<p><b>Blocks touched</b> by a file at offset o with length n are blocks ⌊o / B⌋ to ⌊(o + n − 1) / B⌋. Example: B = 1,048,576, o = 1,046,000, n = 6,000. The first block is 0 and the last is ⌊1,051,999 / 1,048,576⌋ = 1, so the file straddles 2 blocks. A job's "blocks per job" is the number of <b>distinct</b> (container, block) pairs over all its files.</p>
+
+<h2>14. The methods compared</h2>
+<table>
+<tr><th>Method</th><th>What it is</th><th>Why it is included</th></tr>
+<tr><td>raw</td><td>Every small file stays a separate HDFS file</td><td>The problem itself (upper bound on memory)</td></tr>
+<tr><td>har</td><td>Real <code>hadoop archive</code>, one archive per batch</td><td>The standard Hadoop tool</td></tr>
+<tr><td>seqfile_scan</td><td>Real SequenceFile per batch, read by scanning for the keys</td><td>The standard container, used naively</td></tr>
+<tr><td>seqfile_indexed</td><td>Same SequenceFile, plus our own offset index and <code>seek</code></td><td>Its best case</td></tr>
+<tr><td>cpe2024</td><td>Base paper (approximation): append in arrival order, seal at 4 MiB, dynamic hash metadata</td><td>The paper we must beat</td></tr>
+<tr><td>arrival</td><td>One container per batch, arrival order</td><td>Isolates "batching" from the base paper's details</td></tr>
+<tr><td>path</td><td>One container per batch, folder order</td><td>What HAR's layout gives; good only when related files have neighbouring names</td></tr>
+<tr><td>coaccess</td><td>Our grouping, mined once from history</td><td>Shows the value of mining (vs arrival and path)</td></tr>
+<tr class="me"><td>online</td><td>Our grouping, re-mined before every batch</td><td>Our method; online vs coaccess shows the value of re-mining</td></tr>
+</table>
+
+<h2>15. Metrics and the cost J</h2>
+<table>
+<tr><th>Metric</th><th>How it is measured</th><th>Why</th></tr>
+<tr><td>NameNode objects</td><td>folders + files + blocks under the layout (<code>hdfs dfs -count</code>, <code>hdfs fsck</code>)</td><td>Proxy for NameNode memory</td></tr>
+<tr><td>Measured heap</td><td>Live Java objects of the INode and BlockInfo classes, before and after copying a layout (<code>jcmd GC.class_histogram</code>)</td><td>Proves the memory saving directly</td></tr>
+<tr><td>Blocks per job</td><td>Distinct (container, block) pairs a job touches</td><td>I/O cost, independent of machine speed</td></tr>
+<tr><td>Requests per job</td><td>Number of range reads after joining adjacent ranges</td><td>Network round trips</td></tr>
+<tr><td>Latency per job</td><td>Wall time of the job's reads (2nd pass, after a warm-up pass)</td><td>What users feel</td></tr>
+<tr><td>Throughput</td><td>Bytes read / time</td><td>Efficiency</td></tr>
+<tr><td>Merge time and bytes</td><td>Time and bytes written to build each layout</td><td>Cost of merging</td></tr>
+<tr><td>Sealed rewrites</td><td>Bytes written again to sealed containers, checked in the audit log</td><td>The incremental property</td></tr>
+</table>
+<p><b>Cost J</b> comes from our problem formulation: <b>J = w<sub>1</sub>·M + w<sub>2</sub>·L + w<sub>3</sub>·R</b>, with equal weights of ⅓.</p>
+<ul>
+<li>M = NameNode objects / raw's NameNode objects (memory relative to doing nothing)</li>
+<li>L = blocks per job / raw's blocks per job (read cost relative to doing nothing)</li>
+<li>R = sealed bytes rewritten / bytes a "rebuild everything every batch" archive would write</li>
+</ul>
+<p>Raw has M = 1, L = 1, R = 0, so J = 0.667. Lower is better. Example for online at 100k files: M = 544 / 201,001 = 0.0027, L = 1.91 / 27.11 = 0.0705, R = 0, so J = (0.0027 + 0.0705) / 3 = <b>0.0244</b>.</p>
+
+<!-- ======================================================= PART C -->
+<div class="part">Part C · The code, file by file</div>
+<h2>16. Folder layout and run order</h2>
+<pre>~/bigdata/project/            (WSL)      D:\college\...\bd18_final\   (Windows copy + git repo)
+├── common.py             settings + HDFS helpers (imported by every script)
+├── gen_data.py           1  IoT files + hidden task groups
+├── gen_real_data.py      1' WikiText-2 / CIFAR-10 files + groups
+├── workload.py           2  training jobs, evaluation job list, live jobs
+├── mine.py               3  audit-log mining (+ online_clusters)
+├── build_layouts.py      4  micro-batch merging for 5 layouts
+├── evaluate.py           5  same jobs on every layout → summary.csv
+├── plot.py               6  per-run chart
+├── real_formats.py + FormatBench.java   real HAR / SequenceFile + Java benchmark
+├── measure_heap.py       measured NameNode heap
+├── verify_sealed.py      audit-log proof of "no rewrites"
+├── aggregate.py          cross-run tables and charts
+├── make_diagram.py / make_report.py / make_dashboard.py   figures, report, website
+├── run_experiment.sh / run_real.sh / run_final_checks.sh  drivers
+├── data/<scale>/raw/s00000/t0000.json …   generated files (not in git)
+├── plan/<run>/          manifest, hidden sets, jobs, pairs, indexes (not in git)
+├── build/<run>/         local container files before upload (not in git)
+└── results/<run>/       summary.csv, build_stats.json, mining_static.json, … (in git)</pre>
+<p><b>HDFS layout</b>: <code>/bd18_large/raw/s00000/t0000.json</code> (raw), <code>/bd18_large/large/layout_online/b00.bin … b03.bin</code> (merged), <code>/bd18_large/large/formats/har/b00.har</code> and <code>…/seqfile/b00.seq</code> (real formats).</p>
+<p><b>Order in one run</b> (<code>run_experiment.sh</code>): gen_data → upload raw → workload train → workload evalgen → mine → build_layouts (runs the live jobs and online mining inside) → evaluate → plot. Afterwards <code>run_final_checks.sh</code> runs verify_sealed, real_formats and measure_heap.</p>
+
+<h2>17. common.py: shared settings and helpers</h2>
+<p>Every script starts with <code>from common import *</code>, so all settings live in one place.</p>
+<h4>Scale presets</h4>
+<pre><code>PRESETS = {
+  "tiny":  dict(S=100,  T=20,  T_INIT=14, BATCH=2,  TRAIN=150,  EVAL=60,  LIVE=30),
+  "small": dict(S=400,  T=50,  T_INIT=35, BATCH=5,  TRAIN=600,  EVAL=300, LIVE=80),
+  "large": dict(S=1000, T=100, T_INIT=70, BATCH=10, TRAIN=1500, EVAL=500, LIVE=150)}
+SCALE = os.environ.get("BD18_SCALE", "tiny")</code></pre>
+<p>The scale is chosen with the environment variable <code>BD18_SCALE</code>, so the same code runs at every size.</p>
+<h4>Key constants (memorise these)</h4>
+<table>
+<tr><th>Name</th><th class="n">Value</th><th>Meaning / why this value</th></tr>
+<tr><td>SET_SIZE</td><td class="n">10</td><td>Sensors per hidden task</td></tr>
+<tr><td>WIN</td><td class="n">3</td><td>Time slices per job</td></tr>
+<tr><td>BUCKET</td><td class="n">12</td><td>Time slices kept together inside a cluster</td></tr>
+<tr><td>LOCALITY</td><td class="n">0.3</td><td>Share of tasks made of neighbouring sensors (changed to 0 and 0.8 in two runs)</td></tr>
+<tr><td>DRIFT</td><td class="n">0.5</td><td>Share of tasks that regroup for new data (0 in the no-drift run)</td></tr>
+<tr><td>SEED</td><td class="n">42</td><td>Fixed random seed, so every run is reproducible</td></tr>
+<tr><td>BLOCK</td><td class="n">1 MiB</td><td>HDFS block size used for the containers</td></tr>
+<tr><td>GAP</td><td class="n">0.6 s</td><td>Silence that ends a session</td></tr>
+<tr><td>JOB_PAUSE</td><td class="n">1.0 s</td><td>Pause after each job; must be greater than GAP</td></tr>
+<tr><td>MIN_SUP</td><td class="n">3</td><td>Minimum co-occurrences for a pair in history</td></tr>
+<tr><td>LIVE_MIN_SUP</td><td class="n">2</td><td>Minimum co-occurrences in the recent window</td></tr>
+<tr><td>MAX_SET</td><td class="n">20</td><td>Largest cluster allowed</td></tr>
+<tr><td>ARCHIVE_CAP</td><td class="n">4 MiB</td><td>cpe2024 seals the writable archive at this size</td></tr>
+<tr><td>META_CAP</td><td class="n">2000</td><td>cpe2024: entries per hash bucket before the bucket count doubles</td></tr>
+</table>
+<h4>Run names and folders</h4>
+<p><code>DATASET</code> (iot, wiki, images) picks the file extension. <code>TAG</code> names variants such as <code>loc0</code>. <code>RUN</code> becomes for example <code>small_loc0</code>, and results go to <code>results/small_loc0</code>, so experiments never overwrite each other. <code>hdfs_dir(m)</code> returns the HDFS folder of each layout.</p>
+<h4>Helpers</h4>
+<ul>
+<li><code>rel_path(s, t)</code> → <code>"s00042/t0017.json"</code>.</li>
+<li><code>read_range(path, offset, length)</code>: one WebHDFS OPEN through a shared <code>requests.Session</code> (keeps connections alive). It follows the redirect to the DataNode. <b>This call is what creates the <code>cmd=open</code> audit lines.</b></li>
+<li><code>nn_stats()</code>: reads the NameNode's JMX page (<code>/jmx</code>) for heap used, FilesTotal and BlocksTotal.</li>
+<li><code>sh(cmd)</code>: runs a shell command such as <code>hdfs dfs …</code> and captures its output.</li>
+<li><code>hdfs_count(path)</code>: (folders, files, bytes) from <code>hdfs dfs -count</code>. <code>hdfs_blocks(path)</code>: the block count from <code>hdfs fsck</code>.</li>
+<li><code>audit_files()</code>: the audit log plus its rolled-over copies (<code>hdfs-audit.log.1</code>, …), oldest first.</li>
+</ul>
+
+<h2>18. gen_data.py: the IoT dataset and hidden tasks</h2>
+<pre><code>for s in range(S):
+    for t in range(T):
+        size = rng.randint(1024, 10240)                 # 1–10 KB
+        head = f'{{"sensor":{s},"t":{t},"pad":"'.encode()
+        body = head + b"x" * (size - len(head) - 2) + b'"}'
+        ...write data/&lt;scale&gt;/raw/s{s:05d}/t{t:04d}.json
+        manifest.append([rel_path(s, t), len(body), s, t])</code></pre>
+<p>Each file is valid JSON of a random size between 1 and 10 KB. The <b>manifest</b> lists [path, size, sensor, time] for every file; all later scripts use it. Files are rewritten only if missing or of a different size, so re-runs are fast.</p>
+<pre><code>n_contig = int(LOCALITY * S) // k * k
+sets = [ids[i:i + k] for i in range(0, n_contig, k)]      # contiguous sets
+rest = ids[n_contig:]; rng.shuffle(rest)
+sets += [rest[i:i + k] for i in range(0, len(rest), k)]   # random sets</code></pre>
+<p>This builds the hidden tasks: 30% contiguous, the rest random. The drift block then picks <code>DRIFT × #sets</code> tasks (with a different seed), pools their sensors, shuffles them and deals them back out as new groups (<code>hidden_sets_v2.json</code>). Sensors of tasks that do not drift keep their groups.</p>
+
+<h2>19. gen_real_data.py: Wikipedia and image data</h2>
+<p><b>wiki:</b> downloads WikiText-2 <code>train.txt</code> (≈10.8 MB of real Wikipedia articles). It splits the text at top-level headings <code>= Title =</code>, keeps articles of at least 3,000 bytes, and takes the 100 longest. Each article becomes a "sensor" with 20 chunks of 1–8 KB (each with a header line). Every 10 consecutive articles form one task (<code>i // SET_SIZE</code>).</p>
+<p><b>images:</b> downloads CIFAR-10 (python version, ≈170 MB), reads two training batches, and takes 200 images per class. It makes 10 "albums" per class (100 albums), each with 20 images saved as PNG files (≈2.2 KB each). The 10 albums of one class form a task.</p>
+<p>The drift step is the same as in gen_data.py. File contents are real; who reads which files is still simulated. Each real dataset has 2,000 files (≈4.5 MB) and uses the tiny preset.</p>
+<div class="box warn"><b class="t">Trap</b>The variable <code>WIKI_CATEGORIES</code> is left over from a first attempt that called the Wikipedia API (it hit rate limits, HTTP 429). Only its length (10) is used now, to make 10 tasks. If asked, say so honestly.</div>
+
+<h2>20. workload.py: simulated users</h2>
+<pre><code>def make_jobs(n, lo, hi, seed, version):
+    w = [1 / (i + 1) ** 0.8 for i in range(len(sets[1]))]   # popularity (Zipf-like)
+    for _ in range(n):
+        t0 = rng.randint(lo, hi - WIN)                      # window start
+        v = version(t0)                                     # 1 = old groups, 2 = drifted
+        st = sets[v][rng.choices(range(len(w)), weights=w)[0]]
+        files = [rel_path(s, t) for s in st for t in range(t0, t0 + WIN)]
+        files = [f for f in files if rng.random() > 0.10]   # skip 10%
+        if rng.random() < 0.05: files.append(random stray file)
+        jobs.append({"files": files, "t0": t0, "new": v == 2})</code></pre>
+<ul>
+<li><code>run_jobs</code> reads every file of a job through WebHDFS, then sleeps <code>JOB_PAUSE</code>, so the log shows a clear silence between jobs.</li>
+<li><code>train</code> mode: jobs only on slices 0 … T_INIT−1 with the old groups. It records <code>train_start.txt</code> and <code>train_end.txt</code> so the miner reads only that time window of the log.</li>
+<li><code>evalgen</code> mode: jobs over all slices. A window that reaches past T_INIT uses the drifted groups and is marked <code>"new": true</code>. It only writes <code>eval_jobs.json</code>; it reads nothing.</li>
+<li><code>run_live(bi, hi)</code>: called by build_layouts before batch bi. It reads the newest slices with the drifted groups and returns the start and end time, so the miner can pick out exactly those log lines.</li>
+</ul>
+
+<h2>21. mine.py: audit-log mining</h2>
+<pre><code>LINE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,\d+).*?\bcmd=open\s+src=(\S+)")
+SENSOR = re.compile(r"/s(\d+)/t\d+\.\w+$")</code></pre>
+<p><code>LINE</code> captures the timestamp and the path of every open. <code>SENSOR</code> takes the sensor number from the path.</p>
+<table>
+<tr><th>Function</th><th>What it does</th></tr>
+<tr><td><code>read_opens(t_lo, t_hi)</code></td><td>Scans all audit files and keeps opens of raw files between two Unix times. Returns sorted (time, sensor) pairs.</td></tr>
+<tr><td><code>sessionize(opens)</code></td><td>Starts a new set whenever the gap to the previous open exceeds GAP.</td></tr>
+<tr><td><code>pair_counts(sessions)</code></td><td><code>Counter</code> of every sensor pair, for sessions with 2–60 sensors (<code>itertools.combinations</code>).</td></tr>
+<tr><td><code>cluster(stages)</code></td><td>Union-find. For each stage (pairs, minimum support, allowed-rule), in priority order, it walks <code>pair.most_common()</code> and joins groups while the size stays ≤ MAX_SET.</td></tr>
+<tr><td><code>score(sets, truth)</code></td><td>Pair precision and recall against a hidden truth file. Used only for reporting.</td></tr>
+<tr><td><code>online_clusters(hist, recent)</code></td><td>Two-stage clustering: recent pairs (support ≥ 2) first, then history pairs only between sensors not seen recently.</td></tr>
+</table>
+<p>Running <code>python mine.py</code> does static mining on the training window and writes <code>sensor_sets.json</code> (the clusters), <code>train_pairs.json</code> (pair counts, reused by online mining) and <code>results/&lt;run&gt;/mining_static.json</code> (opens, sessions, clusters, precision, recall).</p>
+<p>Check: in tiny, 150 training jobs produced 8,116 opens and exactly <b>150 sessions</b>, so sessionisation recovered every job. It found 10 clusters with precision and recall 1.000.</p>
+
+<h2>22. build_layouts.py: incremental merging</h2>
+<p>This is the core of the project. It walks through the batches in arrival order and builds all five merged layouts side by side.</p>
+<pre><code>maps = {"coaccess": set_map(static_sets), "online": set_map(static_sets)}
+ORDER = {"cpe2024": lambda f: (f[3], f[2]),          # (time, sensor)
+         "arrival": lambda f: (f[3], f[2]),
+         "path":    lambda f: (f[2], f[3]),          # (sensor, time)
+         "coaccess":lambda f: (maps["coaccess"][f[2]], f[3] // BUCKET, f[3], f[2]),
+         "online":  lambda f: (maps["online"][f[2]],   f[3] // BUCKET, f[3], f[2])}
+edges = [0, T_INIT] + [T_INIT + BATCH * i for i in range(1, (T - T_INIT) // BATCH + 1)]</code></pre>
+<p>Both co-access layouts start from the static clusters. Only <code>maps["online"]</code> changes later.</p>
+<h4>The main loop</h4>
+<pre><code>for bi, files in enumerate(batches):
+    if bi > 0:                                   # ONLINE STEP
+        a, b = workload.run_live(bi, edges[bi + 1])          # live jobs on the newest raw files
+        recent_sessions += mine.sessionize(mine.read_opens(a, b))
+        new_sets = mine.online_clusters(hist_pairs, recent_sessions)
+        maps["online"] = set_map(new_sets)                    # only affects this and later batches
+        ...log precision/recall of online and static vs the drifted truth
+    for m in MERGED:
+        files_m = sorted(files, key=ORDER[m])
+        if m == "cpe2024": build_cpe(bi, files_m)
+        else:
+            write_local(BUILD/m/f"b{bi:02d}.bin", files_m, index[m], hpath, 0)
+            put(local, hpath)                     # hdfs dfs -D dfs.blocksize=1MiB -put</code></pre>
+<p><code>write_local</code> concatenates the file bytes and records <code>index[name] = [hpath, offset, length]</code>. Each batch creates a <b>new</b> container <code>b00.bin … b03.bin</code>; an existing one is never opened for writing again.</p>
+<h4>build_cpe: the base-paper approximation</h4>
+<ul>
+<li>One "active" archive is open for writing. Files are appended in arrival order. When the next file would push it past 4 MiB, it is <b>sealed</b> and a new archive is started.</li>
+<li>A new archive is uploaded with <code>put</code>. Later batches add to the still-open archive with <code>hdfs dfs -appendToFile</code>, which is HDFS append.</li>
+<li>Metadata: entries are spread over <code>crc32(name) % buckets</code> files. When the average bucket holds more than 2,000 entries, the bucket count doubles (a "rehash"). The bucket files are uploaded as <code>meta/meta_XXX.json</code>. This is why cpe2024 has more NameNode objects (more archives plus 4–64 metadata files).</li>
+</ul>
+<h4>Bookkeeping</h4>
+<p>It records the planning time and upload time per method, bytes written, containers, and index size. It also records the "rebuild every batch" bytes (Σ cumulative data, the bytes a non-incremental archive would rewrite) and the online mining log. All of this goes to <code>results/&lt;run&gt;/build_stats.json</code>.</p>
+<div class="box warn"><b class="t">Trap: why is online's merge time larger?</b>Its planning time includes re-mining, and <code>read_opens</code> scans the whole audit log each time. By the wiki and images runs the log held every earlier experiment, so mining took about 31 s. Reading only the new tail of the log would make this nearly free. It is a prototype cost, not a design cost.</div>
+
+<h2>23. evaluate.py: measuring every layout</h2>
+<pre><code>def run_job(job, idx):
+    for rel in job["files"]:
+        c, o, l = idx[rel]; by.setdefault(c, []).append((o, l))
+        for b in range(o // BLOCK, (o + l - 1) // BLOCK + 1): blocks.add((c, b))
+    for c, items in by.items():
+        items.sort(); runs = []
+        for o, l in items:                       # join only EXACTLY adjacent ranges
+            if runs and runs[-1][0] + runs[-1][1] == o: runs[-1][1] += l
+            else: runs.append([o, l])
+        for o, l in runs: assert len(read_range(c, o, l)) == l</code></pre>
+<p>Raw has its own index (each file at offset 0 of its own path), so one function evaluates every method fairly. Each method runs all jobs twice (<code>REPS = 2</code>); only the second pass is kept, because the first warms the caches. Then it counts HDFS folders, files and blocks for the layout and computes the metrics and the cost J (M, L, R relative to raw and to the rebuild bytes). Output: <code>summary.csv</code> and <code>eval_info.json</code>.</p>
+<p>The <code>assert</code> checks that every read returned exactly the requested bytes, so a layout bug cannot hide.</p>
+
+<h2>24. real_formats.py and FormatBench.java: real Hadoop baselines</h2>
+<h4>Why</h4>
+<p>A teacher can fairly ask: "you compared against your own containers; what about Hadoop's real tools?" This step builds real HAR and SequenceFile archives and reads every format through the <b>same native Java HDFS client</b>, so the comparison is fair.</p>
+<h4>HAR</h4>
+<pre>hadoop archive -Dmapreduce.framework.name=local -Dhar.block.size=1048576 \
+   -archiveName b01.har -p /bd18_large/raw -r 1 's*/{t0070,…,t0079}.json' /bd18_large/large/formats/har</pre>
+<p>One archive per batch, because a HAR cannot be appended to. It runs as a local MapReduce job. The script then reads each <code>_index</code> and checks that every file is present with the right size.</p>
+<h4>SequenceFile (Java <code>build</code>)</h4>
+<p>One <code>.seq</code> per batch: key = file name (<code>Text</code>), value = bytes (<code>BytesWritable</code>), no compression, 1 MiB blocks. While writing, it records each record's start position (<code>w.getLength()</code>) to make our own offset index.</p>
+<h4>One read plan</h4>
+<p><code>plan.tsv</code> has one line per read: method, job number, kind, container, items. The kinds are:</p>
+<ul>
+<li><b>file</b>: open one whole small file (raw, or HAR through <code>har://</code>).</li>
+<li><b>range</b>: read exact byte ranges of our containers with <code>readFully(offset, buf)</code> (positional read).</li>
+<li><b>seek</b>: SequenceFile with the offset index: <code>seek(pos)</code>, then <code>next(key, value)</code>, checking that the key matches.</li>
+<li><b>scan</b>: plain SequenceFile: read records from the start until all wanted keys are found.</li>
+</ul>
+<h4>Java <code>bench</code></h4>
+<p>It runs pass 0 as a warm-up, then 3 timed passes. Methods are <b>interleaved</b> inside each pass, so slow periods of the laptop hit all methods equally. The result is the median of the three pass means. The Python side asserts that every method returned the same total number of bytes, so all formats did the same work.</p>
+
+<h2>25. measure_heap.py: measuring NameNode memory</h2>
+<p>The 150-byte rule is an estimate, so we also measured the real heap.</p>
+<ol>
+<li>Find the NameNode process with <code>jps</code>.</li>
+<li><code>jcmd &lt;pid&gt; GC.class_histogram</code> forces a full garbage collection and lists, for every Java class, the number of live objects and their bytes. We add up the classes <code>namenode.INode*</code> (files and folders) and <code>blockmanagement.BlockInfo*</code> (blocks).</li>
+<li><code>stable()</code> takes a histogram every 10 s until three readings in a row are equal, because deletions and block reports are processed in the background.</li>
+<li>Copy each layout into an empty probe folder, wait for stability again, and take the difference. Merged layouts are tiny, so they are copied <b>20 times</b> and the result divided by 20. Raw (20,000 files) is copied once and done <b>last</b>, because deleting it disturbs later readings.</li>
+<li>The probe folder is deleted at the end. Only the probe is ever deleted.</li>
+</ol>
+<p>Result (small, 20,000 files): raw = <b>3,225.7 KB</b> of INode and block objects; every per-batch layout = <b>7.8 KB</b>, about <b>411× less</b>. The total heap change for raw was 8.4 MB (about 421 B per file, including strings, maps and so on).</p>
+<div class="box warn"><b class="t">Trap: why is the measured value lower than 150 B per object?</b>3,225,664 B / 40,401 objects ≈ 80 B for the INode and block objects alone. Java 17 uses compressed pointers, and the 150 B rule also counts other structures (names, block map entries). The total heap change, about 421 B per file, is in the range of the rule (2 × 150 = 300 B). Both numbers point the same way.</div>
+
+<h2>26. verify_sealed.py: proving that nothing is rewritten</h2>
+<p>It reads every audit-log line for the layout folders (except opens). Each <code>hdfs dfs -put</code> writes <code>X._COPYING_</code> and then <b>renames</b> it to X, so one rename = one container written. It checks:</p>
+<ul><li>every container was renamed into place exactly once (<code>written_more_than_once = 0</code>);</li>
+<li>no container was deleted after it was written;</li>
+<li>for cpe2024: no <code>append</code> went to an archive older than the newest one, so sealed archives stayed sealed.</li></ul>
+<p>Result: all 8 runs passed, with 0 writes to sealed files. The result is in <code>results/&lt;run&gt;/sealed_check.json</code>.</p>
+
+<h2>27. The shell scripts</h2>
+<table>
+<tr><th>Script</th><th>What it does</th></tr>
+<tr><td><code>run_experiment.sh &lt;scale&gt; [tag] [locality] [drift]</code></td><td><code>set -euo pipefail</code> (stop at the first error), activate the venv, export the settings, log everything to <code>logs/&lt;run&gt;.log</code> with <code>tee</code>, upload the raw files only if they are not already in HDFS (<code>hdfs dfs -put -t 8</code> = 8 upload threads), save NameNode stats, then run all steps.</td></tr>
+<tr><td><code>run_real.sh wiki|images</code></td><td>The same for the real datasets, using gen_real_data.py.</td></tr>
+<tr><td><code>run_final_checks.sh</code></td><td>verify_sealed for all 8 runs, real_formats for small, wiki, images and large, and measure_heap on small.</td></tr>
+</table>
+<p>The 8 runs: <code>tiny</code>, <code>small</code>, <code>small loc0 0.0 0.5</code>, <code>small loc08 0.8 0.5</code>, <code>small nodrift 0.3 0.0</code>, <code>large</code>, <code>wiki</code>, <code>images</code>.</p>
+
+<h2>28. plot.py, aggregate.py, make_*.py and the website</h2>
+<ul>
+<li><b>plot.py</b>: a 5-panel bar chart per run (<code>results/&lt;run&gt;/results.png</code>).</li>
+<li><b>aggregate.py</b>: combines all runs into <code>results/summary_all/</code>: <code>all_runs.csv</code>, <code>tables.md</code> and charts for scale, locality, drift and real-format latency.</li>
+<li><b>make_diagram.py</b>: draws the block diagram with matplotlib.</li>
+<li><b>make_report.py</b>: builds the Word report (python-docx) directly from the result files, so every number in the report comes from the data.</li>
+<li><b>make_dashboard.py</b> + <code>dashboard/template.html</code>: inserts all results, the diagram (as base64) and the tiny run's real indexes into one HTML file that works offline. The "live block view" recomputes the touched blocks in the browser from the real (container, offset, length) entries.</li>
+</ul>
+
+<!-- ======================================================= PART D -->
+<div class="part">Part D · Setup and results</div>
+<h2>29. Experimental setup</h2>
+<table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Machine</td><td>Laptop, Windows 11, WSL2 Ubuntu 24.04, 12 cores, 7 GB RAM given to WSL</td></tr>
+<tr><td>Hadoop</td><td>3.5.0, single node (NameNode + DataNode on one machine), <code>fs.defaultFS = hdfs://localhost:9000</code>, replication 1, WebHDFS on port 9870, audit log on</td></tr>
+<tr><td>Java</td><td>17 (Hadoop and FormatBench)</td></tr>
+<tr><td>Python</td><td>Python 3.12 in a venv (<code>~/bd18env</code>): requests, matplotlib, pillow, python-docx</td></tr>
+<tr><td>Container block size</td><td>1 MiB</td></tr>
+<tr><td>Readers</td><td>Python WebHDFS (main tables), native Java HDFS client (real-format table)</td></tr>
+<tr><td>Time</td><td>Loading 100,000 files took 35 min; the whole large run took 1 h 24 min</td></tr>
+</table>
+
+<h2>30. Mining accuracy</h2>
+<table>
+<tr><th>Run</th><th class="n">Sessions</th><th class="n">Clusters</th><th class="n">Static P / R</th><th class="n">Static map after drift</th><th class="n">Online, last batch</th></tr>
+<tr><td>tiny</td><td class="n">150</td><td class="n">10</td><td class="n">1.000 / 1.000</td><td class="n">0.596 / 0.596</td><td class="n">1.000 / 1.000</td></tr>
+<tr><td>small</td><td class="n">600</td><td class="n">40</td><td class="n">1.000 / 1.000</td><td class="n">0.518 / 0.518</td><td class="n">1.000 / 0.925</td></tr>
+<tr><td>large</td><td class="n">1,500</td><td class="n">119</td><td class="n">1.000 / 0.978</td><td class="n">0.509 / 0.497</td><td class="n">0.997 / 0.809</td></tr>
+<tr><td>wiki, images</td><td class="n">150</td><td class="n">10</td><td class="n">1.000 / 1.000</td><td class="n">0.596 / 0.596</td><td class="n">1.000 / 1.000</td></tr>
+</table>
+<p><b>Meaning:</b> the miner finds the true tasks from the log alone (sessions = jobs exactly). After drift, a map mined once is only about half right. Online re-mining climbs back with each batch: at large, recall goes 0.477 → 0.671 → 0.809 as recent evidence accumulates. Large has 100 tasks but only 150 live jobs per batch, so rarely-used tasks need more batches to be seen.</p>
+<p><b>Why 119 clusters for 100 tasks?</b> A few rare tasks did not reach support 3 for every pair, so some groups were split. Precision is still 1.000 (nothing wrong was joined) while recall is 0.978 (a few true pairs were missed).</p>
+
+<h2>31. Main results (WebHDFS)</h2>
+<h4>100,000 files (large)</h4>
+<table>
+<tr><th>Method</th><th class="n">NN objects</th><th class="n">Blocks/job</th><th class="n">Blocks/job (new)</th><th class="n">Requests/job</th><th class="n">Latency ms</th><th class="n">MB/s</th><th class="n">Merge s</th><th class="n">J</th></tr>
+<tr><td>raw</td><td class="n">201,001</td><td class="n">27.11</td><td class="n">27.13</td><td class="n">27.11</td><td class="n">92.3</td><td class="n">1.66</td><td class="n">0</td><td class="n">0.6667</td></tr>
+<tr><td>cpe2024</td><td class="n">803</td><td class="n">6.57</td><td class="n">8.41</td><td class="n">12.94</td><td class="n">58.0</td><td class="n">2.65</td><td class="n">264.1</td><td class="n">0.0821</td></tr>
+<tr><td>arrival</td><td class="n">544</td><td class="n">6.58</td><td class="n">8.48</td><td class="n">12.93</td><td class="n">63.7</td><td class="n">2.41</td><td class="n">20.8</td><td class="n">0.0818</td></tr>
+<tr><td>path</td><td class="n">544</td><td class="n">6.07</td><td class="n">6.28</td><td class="n">11.26</td><td class="n">56.0</td><td class="n">2.74</td><td class="n">20.6</td><td class="n">0.0755</td></tr>
+<tr><td>coaccess</td><td class="n">544</td><td class="n">2.65</td><td class="n">5.36</td><td class="n">6.78</td><td class="n">31.7</td><td class="n">4.84</td><td class="n">19.6</td><td class="n">0.0335</td></tr>
+<tr class="me"><td>online</td><td class="n">544</td><td class="n">1.91</td><td class="n">3.15</td><td class="n">4.61</td><td class="n">23.5</td><td class="n">6.54</td><td class="n">50.3</td><td class="n">0.0244</td></tr>
+</table>
+<h4>20,000 files (small)</h4>
+<table>
+<tr><th>Method</th><th class="n">NN objects</th><th class="n">Blocks/job</th><th class="n">Blocks/job (new)</th><th class="n">Requests/job</th><th class="n">Latency ms</th><th class="n">MB/s</th><th class="n">J</th></tr>
+<tr><td>raw</td><td class="n">40,401</td><td class="n">27.09</td><td class="n">26.99</td><td class="n">27.09</td><td class="n">93.4</td><td class="n">1.64</td><td class="n">0.6667</td></tr>
+<tr><td>cpe2024</td><td class="n">169</td><td class="n">4.63</td><td class="n">5.48</td><td class="n">14.01</td><td class="n">58.3</td><td class="n">2.63</td><td class="n">0.0584</td></tr>
+<tr><td>arrival</td><td class="n">114</td><td class="n">4.64</td><td class="n">5.52</td><td class="n">14.00</td><td class="n">62.7</td><td class="n">2.44</td><td class="n">0.0580</td></tr>
+<tr><td>path</td><td class="n">114</td><td class="n">5.19</td><td class="n">5.91</td><td class="n">11.67</td><td class="n">51.4</td><td class="n">2.97</td><td class="n">0.0648</td></tr>
+<tr><td>coaccess</td><td class="n">114</td><td class="n">2.28</td><td class="n">4.82</td><td class="n">6.66</td><td class="n">29.9</td><td class="n">5.11</td><td class="n">0.0290</td></tr>
+<tr class="me"><td>online</td><td class="n">114</td><td class="n">1.56</td><td class="n">2.37</td><td class="n">4.11</td><td class="n">18.1</td><td class="n">8.47</td><td class="n">0.0201</td></tr>
+</table>
+<h4>How to read these tables</h4>
+<ul>
+<li><b>Raw: blocks/job = files/job (≈ 27)</b>, because every file is its own block.</li>
+<li><b>NN objects</b>: every merged layout saves more than 99.5%. Large: 4 containers + 1 folder + 539 blocks = 544. Memory is <b>not</b> where online wins; all archives save about the same.</li>
+<li><b>Blocks per job</b>: online reads 1.91, 71% fewer than cpe2024 (6.57) and 28% fewer than coaccess (2.65). On new data, online reads 3.15 against 5.36 for coaccess: that difference is exactly re-mining after drift.</li>
+<li><b>Requests per job</b>: online needs 4.6 requests against 12.9 for cpe2024, because a task's files sit in a few contiguous ranges.</li>
+<li><b>Latency and throughput</b> follow the requests: 23.5 ms against 58.0 ms, and 6.54 MB/s against 2.65.</li>
+<li><b>Cost J</b>: online has the lowest J in every IoT run with drift.</li>
+</ul>
+<img src="../results/summary_all/scale_blocks.png" style="width:78%">
+<div class="cap">Figure 2. Blocks per job at three scales.</div>
+
+<h2>32. Real HAR and SequenceFile (native Java client, ms per job)</h2>
+<table>
+<tr><th>Run</th><th class="n">raw</th><th class="n">HAR</th><th class="n">Seq scan</th><th class="n">Seq indexed</th><th class="n">cpe2024</th><th class="n">arrival</th><th class="n">path</th><th class="n">coaccess</th><th class="n">online</th></tr>
+<tr><td>tiny</td><td class="n">28.8</td><td class="n">28.8</td><td class="n">9.6</td><td class="n">8.9</td><td class="n">8.1</td><td class="n">7.9</td><td class="n">6.3</td><td class="n">4.0</td><td class="n"><b>3.0</b></td></tr>
+<tr><td>small</td><td class="n">25.4</td><td class="n">31.2</td><td class="n">41.9</td><td class="n">10.2</td><td class="n">6.5</td><td class="n">5.9</td><td class="n">5.2</td><td class="n">3.4</td><td class="n"><b>2.6</b></td></tr>
+<tr><td>large</td><td class="n">19.7</td><td class="n">49.3</td><td class="n">151.8</td><td class="n">11.7</td><td class="n">5.7</td><td class="n">5.6</td><td class="n">5.2</td><td class="n">3.8</td><td class="n"><b>3.4</b></td></tr>
+</table>
+<ul>
+<li><b>HAR is slower than raw.</b> It saves memory, but every file is still opened separately, through a <code>har://</code> layer that first reads the archive's index. It was designed for archiving, not for fast reads.</li>
+<li><b>A plain SequenceFile is the worst at scale</b> (151.8 ms, 148.6 blocks per job at large), because it has no index and must scan from the start.</li>
+<li><b>An indexed SequenceFile</b> is decent (11.7 ms) but still arrival-ordered.</li>
+<li><b>Validation:</b> on tiny, real HAR touches 3.68 blocks per job, exactly like our <code>path</code> layout, and the indexed SequenceFile touches 2.70, exactly like <code>arrival</code>. So our simple stand-ins behave like the real formats.</li>
+</ul>
+<img src="../results/summary_all/real_formats_latency.png" style="width:80%">
+<div class="cap">Figure 3. Latency per job with the native Java client.</div>
+
+<h2>33. Locality and drift (20,000 files)</h2>
+<table>
+<tr><th>Run</th><th>What changes</th><th class="n">arrival</th><th class="n">path</th><th class="n">coaccess</th><th class="n">online</th></tr>
+<tr><td>small_loc0</td><td>No task uses neighbouring sensors</td><td class="n">7.06</td><td class="n">9.48</td><td class="n">2.29</td><td class="n"><b>1.57</b></td></tr>
+<tr><td>small (0.3)</td><td>Default</td><td class="n">4.64</td><td class="n">5.19</td><td class="n">2.28</td><td class="n"><b>1.56</b></td></tr>
+<tr><td>small_loc08</td><td>80% of tasks use neighbouring sensors</td><td class="n">3.79</td><td class="n">3.51</td><td class="n">2.24</td><td class="n"><b>1.49</b></td></tr>
+<tr><td>small_nodrift</td><td>Usage never changes</td><td class="n">4.26</td><td class="n">4.52</td><td class="n"><b>1.31</b></td><td class="n">1.40</td></tr>
+</table>
+<p>(Blocks per job.) <b>Path order depends on naming</b>: it is good when related files have neighbouring names (3.51) and bad when they do not (9.48). Co-access layouts do not care about names (about 1.5 in all three). <b>Without drift</b>, mining once is slightly better than re-mining (1.31 against 1.40): the small recent window adds a little noise and there is nothing new to learn. Re-mining pays off only when usage changes, and we say so.</p>
+
+<h2>34. Real-content datasets (2,000 files each, about 4.5 MB)</h2>
+<table>
+<tr><th>Run</th><th class="n">cpe2024 blocks</th><th class="n">arrival blocks</th><th class="n">online blocks</th><th class="n">cpe2024 requests</th><th class="n">online requests</th><th class="n">cpe2024 ms</th><th class="n">online ms</th></tr>
+<tr><td>wiki</td><td class="n">1.37</td><td class="n">1.58</td><td class="n">1.63</td><td class="n">8.9</td><td class="n">4.55</td><td class="n">49.9</td><td class="n"><b>21.7</b></td></tr>
+<tr><td>images</td><td class="n">1.43</td><td class="n">1.60</td><td class="n">1.70</td><td class="n">8.9</td><td class="n">4.55</td><td class="n">47.2</td><td class="n"><b>20.8</b></td></tr>
+</table>
+<p>Here cpe2024 and arrival touch slightly <b>fewer blocks</b>. The whole dataset is only about 4–5 blocks, so a job touches 1–2 blocks whatever the order, and small differences in where block edges fall decide the count. Online still needs half the requests and is more than twice as fast. Lesson: block counts matter at scale; at tiny sizes the number of requests dominates.</p>
+
+<h2>35. NameNode memory (measured, 20,000 files)</h2>
+<table>
+<tr><th>Layout</th><th class="n">Objects</th><th class="n">150 B estimate</th><th class="n">Measured INode + block objects</th></tr>
+<tr><td>raw</td><td class="n">40,401</td><td class="n">6,060 KB</td><td class="n">3,225.7 KB</td></tr>
+<tr><td>HAR</td><td class="n">139</td><td class="n">20.9 KB</td><td class="n">9.7 KB</td></tr>
+<tr><td>cpe2024</td><td class="n">169</td><td class="n">25.4 KB</td><td class="n">12.4 KB</td></tr>
+<tr><td>SequenceFile, arrival, path, coaccess, online</td><td class="n">114</td><td class="n">17.1 KB</td><td class="n">7.8 KB</td></tr>
+</table>
+<p>Merging cuts NameNode metadata about 411 times. Scaled to the problem statement's 5 million files, raw would need roughly 5,000,000 × 421 B ≈ <b>2.1 GB</b> of NameNode heap. This is extrapolated, not measured.</p>
+
+<h2>36. Merge overhead and the rewrite check</h2>
+<ul>
+<li><b>Bytes written</b> (large): every incremental layout writes the 563 MB once. An archive rebuilt at every batch would write <b>1,916 MB</b> (3.4×), and the gap grows with every batch.</li>
+<li><b>Merge time</b> (large): arrival, path and coaccess about 20 s; online 50 s (about 38 s of it is re-mining, see the trap in section 22); cpe2024 264 s, because of many appends and rewriting its metadata buckets every batch; real HAR 489 s, because it runs a MapReduce job.</li>
+<li><b>Rewrite check</b>: 0 sealed containers rewritten in all 8 runs (verify_sealed.py).</li>
+</ul>
+
+<!-- ======================================================= PART E -->
+<div class="part">Part E · Defending the project</div>
+<h2>37. Limitations, said honestly</h2>
+<ol>
+<li><b>Simulated access.</b> Who reads which files is simulated in every run. File contents are real for wiki and images. We had no real production audit log.</li>
+<li><b>Base paper approximation.</b> cpe2024 is built from the abstract; its thresholds are ours.</li>
+<li><b>Scale.</b> Largest run: 100,000 files on one node with 1 MiB blocks. 5 million files would need about 29 h of upload alone and 150–200 GB of disk, so that scale is extrapolated.</li>
+<li><b>Single node.</b> No network between machines, replication 1, so absolute times are lower than on a real cluster.</li>
+<li><b>Index on the client.</b> The index is a local JSON file; a production system would store it in HDFS or a key-value store.</li>
+<li><b>Mining reads the whole log</b> each time, which made online merging slower in later runs. Reading only the new part fixes it.</li>
+<li><b>Wins depend on the setting.</b> On the tiny real datasets cpe2024 and arrival touch slightly fewer blocks; without drift, mining once is as good.</li>
+<li><b>No Spark readers.</b> Jobs are Python WebHDFS and Java clients that behave like Spark tasks; we did not run Spark itself.</li>
+<li><b>No deletes or updates</b> of small files; a real system would need compaction of containers with many deleted files.</li>
+</ol>
+
+<h2>38. Question bank</h2>
+<h3>WHAT questions</h3>
+<p class="q">What is the problem ID and title?</p><p class="a">BD-18, "Online Co-Access-Driven Small-File Merging in HDFS".</p>
+<p class="q">What is a small file?</p><p class="a">A file much smaller than the HDFS block size (128 MB by default). Ours are 1–10 KB.</p>
+<p class="q">What is the NameNode and what does it store?</p><p class="a">The HDFS master. It keeps the namespace in RAM: every folder, every file and its block list, plus block locations.</p>
+<p class="q">What is the small-file problem?</p><p class="a">Each file costs about 150 B per object of NameNode RAM regardless of size, so millions of tiny files exhaust NameNode memory, and reading them needs one request per file.</p>
+<p class="q">What is co-access?</p><p class="a">Two files being read by the same job. If it happens repeatedly, they belong together.</p>
+<p class="q">What is the HDFS audit log?</p><p class="a">A NameNode log with one line per operation: time, user, IP, command (open, create, rename…), source and destination path.</p>
+<p class="q">What is a session?</p><p class="a">A run of opens with no gap longer than 0.6 s. In our setup it equals one job.</p>
+<p class="q">What is a container?</p><p class="a">One large HDFS file holding many small files back to back. Each batch makes one container per layout.</p>
+<p class="q">What is the index?</p><p class="a">A map file name → (container, offset, length), used to read a small file out of a container.</p>
+<p class="q">What is "online" in your method?</p><p class="a">The clusters are re-mined from the newest reads before every new batch is merged, instead of once.</p>
+<p class="q">What is workload drift?</p><p class="a">Users changing which files they read together. We simulate it by regrouping 50% of the tasks for new data.</p>
+<p class="q">What is a sealed container?</p><p class="a">A finished container that is never written again. In our design every container is sealed when its batch is done.</p>
+<p class="q">What is the novelty?</p><p class="a">Using the audit log to group files that are read together, and updating the grouping online for new batches without rewriting old archives, with memory and read cost reported together.</p>
+<p class="q">What is HAR and how does it differ from your method?</p><p class="a">Hadoop Archive: a MapReduce job copies files into part files plus an index, read through <code>har://</code>. It orders files by path, cannot be appended to, and every read goes through its index layer. Ours orders by co-access, adds a new container per batch, and reads byte ranges directly.</p>
+<p class="q">What is a SequenceFile?</p><p class="a">A Hadoop binary file of (key, value) records. Without an external index you must scan it to find a key.</p>
+<p class="q">What is precision and recall here?</p><p class="a">Over sensor pairs: precision = correct pairs found / pairs found; recall = correct pairs found / true pairs.</p>
+<p class="q">What is the cost J?</p><p class="a">J = ⅓·M + ⅓·L + ⅓·R: memory, read blocks and rewrite cost, each relative to a reference. Lower is better; raw = 0.667, online at large = 0.0244.</p>
+<p class="q">What datasets did you use?</p><p class="a">Synthetic IoT JSON (2k, 20k and 100k files), WikiText-2 article chunks (2k files) and CIFAR-10 PNG images (2k files).</p>
+<p class="q">What preprocessing did you do?</p><p class="a">IoT: generate 1–10 KB JSON per sensor and slice. Wiki: split WikiText-2 at article headings, keep the 100 longest articles, cut each into 20 chunks of 1–8 KB with a header. Images: decode CIFAR-10 arrays to 32×32 PNG, 200 per class, grouped into 100 albums of 20. Then build the hidden task groups and the drifted groups, and the manifest.</p>
+<p class="q">What tools and technologies did you use?</p><p class="a">Hadoop 3.5.0 HDFS (WebHDFS, audit log, <code>hadoop archive</code>, SequenceFile, fsck, JMX), Java 17, Python 3 (requests, matplotlib, pillow, python-docx), WSL2 Ubuntu 24.04, git.</p>
+<p class="q">What are the outputs of a run?</p><p class="a"><code>summary.csv</code>, <code>build_stats.json</code>, <code>mining_static.json</code>, <code>eval_info.json</code>, <code>results.png</code>, and after the checks <code>real_formats.csv</code>, <code>sealed_check.json</code> and the heap CSV.</p>
+<p class="q">What is the biggest result?</p><p class="a">At 100,000 files: NameNode objects 201,001 → 544, and 1.91 blocks per job against 6.57 for the base paper, with the lowest latency of all formats.</p>
+<p class="q">What did you not do?</p><p class="a">5 million files, a multi-node cluster, Spark readers, deletes or updates, and the exact base-paper code.</p>
+
+<h3>WHY questions</h3>
+<p class="q">Why is this problem important?</p><p class="a">NameNode RAM caps how many files a cluster can hold, and IoT and ML workloads produce millions of tiny files continuously.</p>
+<p class="q">Why not just give the NameNode more RAM?</p><p class="a">It grows linearly with the number of files, Java garbage-collection pauses get longer with big heaps, and start-up and failover get slower. It treats the symptom, and reads stay slow.</p>
+<p class="q">Why use the audit log?</p><p class="a">It already exists, records every read with millisecond times, and needs no change to the applications.</p>
+<p class="q">Why mine at sensor level, not file level?</p><p class="a">New files have never been read. Learning which <i>sensors</i> (folders) are read together lets us place new files of those sensors correctly.</p>
+<p class="q">Why GAP = 0.6 s?</p><p class="a">Reads inside a job are milliseconds apart and jobs are separated by 1.0 s, so 0.6 s separates them cleanly. Training produced exactly as many sessions as jobs (150, 600, 1,500).</p>
+<p class="q">Why MIN_SUP = 3?</p><p class="a">A pair seen once or twice may be chance (stray reads, 5% of jobs). Three times filters that noise; precision was 1.000 in every run.</p>
+<p class="q">Why LIVE_MIN_SUP = 2?</p><p class="a">The recent window has fewer jobs (30–150 per batch), so a slightly lower threshold lets new groups appear quickly.</p>
+<p class="q">Why MAX_SET = 20?</p><p class="a">It stops chains of pairs from merging everything into one giant cluster. It is twice the true task size, so real groups are never cut.</p>
+<p class="q">Why ignore sessions with more than 60 sensors?</p><p class="a">A scan of everything would link every pair, which says nothing about real groups.</p>
+<p class="q">Why micro-batches?</p><p class="a">Data arrives continuously. Merging each batch once, into a new container, keeps write cost linear and never touches old data.</p>
+<p class="q">Why never rewrite old containers?</p><p class="a">HDFS is write-once, so rewriting means copying everything again. A rebuild-every-batch archive would write 1,916 MB instead of 563 MB at large, and the gap keeps growing.</p>
+<p class="q">Why does online beat coaccess?</p><p class="a">After drift, the once-mined map is about 50% wrong for new data. Online learns the new groups from live reads (2.37 against 4.82 blocks on new data at small).</p>
+<p class="q">Why is coaccess slightly better without drift?</p><p class="a">When nothing changes there is nothing new to learn, and the short recent window adds a little noise (1.31 against 1.40 blocks).</p>
+<p class="q">Why is HAR slower than raw files?</p><p class="a">Every file is still opened separately, plus an index lookup through the <code>har://</code> layer. HAR saves memory, not read time.</p>
+<p class="q">Why is a plain SequenceFile so slow?</p><p class="a">It has no index, so finding a record means reading from the start (148.6 blocks per job at large).</p>
+<p class="q">Why 1 MiB blocks?</p><p class="a">To keep the ratio of file size to block size realistic for our data size; with 128 MB blocks all methods would read one block.</p>
+<p class="q">Why replication 1?</p><p class="a">There is only one DataNode; replication does not change the NameNode object count we compare.</p>
+<p class="q">Why no prefetching?</p><p class="a">So that every gain comes from the layout alone. Reading extra bytes "just in case" would make every method look better and hide the effect.</p>
+<p class="q">Why the warm-up pass?</p><p class="a">The first pass fills OS and HDFS caches and opens connections. Discarding it makes the comparison fair.</p>
+<p class="q">Why interleave methods in the Java benchmark?</p><p class="a">So that background noise on the laptop hits all methods equally instead of one method being measured during a slow period.</p>
+<p class="q">Why simulate users instead of using a real log?</p><p class="a">No public HDFS audit log with co-access ground truth exists. Simulation lets us control locality and drift and score the mining against a known truth.</p>
+<p class="q">Why only 100,000 files?</p><p class="a">On one laptop the 5-million-file run would take about 29 h to upload, about 3 days in total, and 150–200 GB of disk. Memory grows linearly, so we extrapolate.</p>
+<p class="q">Why three datasets?</p><p class="a">IoT is the target case at several scales; Wikipedia text and images show the method works with real file contents and sizes.</p>
+<p class="q">Why does cpe2024 have more NameNode objects than arrival?</p><p class="a">It seals archives at 4 MiB (more files) and keeps 4–64 metadata bucket files in HDFS.</p>
+<p class="q">Why is online's merge time higher?</p><p class="a">It includes re-mining, and our prototype scans the whole audit log each time. Tail-reading the log would remove most of that.</p>
+
+<h3>HOW questions</h3>
+<p class="q">How does the whole system work, step by step?</p><p class="a">Generate files → upload raw → training jobs fill the audit log → mine sessions, pairs and clusters → for each new batch: live jobs read new files, re-mine, write the batch as a new container sorted by cluster, update the index → evaluate every layout with the same jobs.</p>
+<p class="q">How do you find sessions?</p><p class="a">Sort opens by time; a gap greater than 0.6 s starts a new session.</p>
+<p class="q">How does the clustering work?</p><p class="a">Greedy union-find: take pairs from the strongest count down, stop below support 3, join groups unless the result exceeds 20 sensors.</p>
+<p class="q">How do you combine old and recent evidence?</p><p class="a">Two-stage clustering: recent pairs first (support ≥ 2); history pairs are then used only for sensors with no recent reads.</p>
+<p class="q">How is a batch merged?</p><p class="a">Sort its files by (cluster, time // 12, time, sensor), concatenate the bytes into one local file, upload it with a 1 MiB block size, and record each file's offset and length.</p>
+<p class="q">How do you read one small file after merging?</p><p class="a">Look up (container, offset, length) in the index, then a WebHDFS <code>OPEN</code> with offset and length, or <code>readFully(offset)</code> in Java.</p>
+<p class="q">How do you count blocks per job?</p><p class="a">For every file, blocks ⌊o/B⌋ … ⌊(o+n−1)/B⌋ of its container; count the distinct (container, block) pairs.</p>
+<p class="q">How did you measure NameNode memory?</p><p class="a"><code>jcmd GC.class_histogram</code> on the NameNode, before and after copying a layout into an empty folder, summing the INode and BlockInfo classes, waiting until three readings are equal.</p>
+<p class="q">How did you prove no rewriting?</p><p class="a"><code>verify_sealed.py</code> checks in the audit log that each container was renamed into place once, never deleted, and that cpe2024 never appended to an older archive.</p>
+<p class="q">How did you enable the audit log?</p><p class="a"><code>export HDFS_AUDIT_LOGGER=INFO,RFAAUDIT</code> in <code>hadoop-env.sh</code>; it writes <code>$HADOOP_HOME/logs/hdfs-audit.log</code>.</p>
+<p class="q">How did you simulate the base paper?</p><p class="a">Append files in arrival order to a writable archive (<code>appendToFile</code>), seal it at 4 MiB, keep metadata in CRC32 hash buckets that double past 2,000 entries each.</p>
+<p class="q">How did you build real HAR and SequenceFile?</p><p class="a"><code>hadoop archive</code> per batch with local MapReduce; FormatBench.java writes SequenceFiles with <code>SequenceFile.createWriter</code>.</p>
+<p class="q">How do you know the mining is correct?</p><p class="a">We score the clusters against the hidden task groups that only the workload generator knows: precision 1.000 and recall 0.978–1.000.</p>
+<p class="q">How would you scale this to a real cluster?</p><p class="a">Stream the audit log (for example through Kafka), mine incrementally on the new tail, run merging as a Spark job per batch, store the index in HDFS or HBase, and use 128 MB containers.</p>
+<p class="q">How would deletes be handled?</p><p class="a">Mark files as deleted in the index; when a container is mostly deleted, compact it in the background. We did not implement this.</p>
+<p class="q">How long does it take to run?</p><p class="a">tiny about 10 min, small about 30 min, large 1 h 24 min (35 min of it uploading 100,000 files).</p>
+<p class="q">How do I reproduce it?</p><p class="a"><code>start-dfs.sh</code>, then <code>./run_experiment.sh tiny</code> (or small or large), <code>./run_real.sh wiki</code>, <code>./run_final_checks.sh</code>, <code>python aggregate.py</code>.</p>
+
+<h3>WHEN questions</h3>
+<p class="q">When does re-mining happen?</p><p class="a">Before every new batch (batches 1, 2 and 3), after live jobs have read the new raw files.</p>
+<p class="q">When is a container sealed?</p><p class="a">Our layouts: as soon as its batch is written. cpe2024: when the writable archive reaches 4 MiB.</p>
+<p class="q">When does a new session start?</p><p class="a">When more than 0.6 s pass with no open.</p>
+<p class="q">When does a cpe2024 hash table grow?</p><p class="a">When the average bucket holds more than 2,000 entries; the bucket count doubles.</p>
+<p class="q">When is this method a bad choice?</p><p class="a">When there is no repeated co-access (every job reads random files), when datasets are tiny, or when files are frequently deleted or updated.</p>
+<p class="q">When is re-mining not worth it?</p><p class="a">When usage never changes; mining once is then as good and cheaper.</p>
+<p class="q">When were the experiments run?</p><p class="a">December 2026, on the team's laptop.</p>
+
+<h3>WHERE questions</h3>
+<p class="q">Where is the audit log?</p><p class="a"><code>/usr/local/hadoop/logs/hdfs-audit.log</code> (plus rolled copies <code>.1</code>, <code>.2</code>, …).</p>
+<p class="q">Where are the merged containers?</p><p class="a">In HDFS at <code>/bd18_&lt;scale&gt;/&lt;run&gt;/layout_&lt;method&gt;/b00.bin … b03.bin</code>.</p>
+<p class="q">Where is the index?</p><p class="a"><code>plan/&lt;run&gt;/index_&lt;method&gt;.json</code> on the client; in production it would be in HDFS or a key-value store.</p>
+<p class="q">Where are the results?</p><p class="a"><code>results/&lt;run&gt;/</code> per run and <code>results/summary_all/</code> across runs; also on the website and in the report.</p>
+<p class="q">Where in the code is the online step?</p><p class="a"><code>build_layouts.py</code>, the <code>if bi &gt; 0:</code> block of the main loop, which calls <code>workload.run_live</code>, <code>mine.read_opens</code>, <code>mine.sessionize</code> and <code>mine.online_clusters</code>.</p>
+<p class="q">Where is the sort key that makes the layout co-access-driven?</p><p class="a"><code>ORDER["online"]</code> in <code>build_layouts.py</code>: <code>(cluster, time // BUCKET, time, sensor)</code>.</p>
+<p class="q">Where does the method fit in a real data pipeline?</p><p class="a">Between ingestion (files landing in a staging folder) and analytics (Spark or Hive reading them), as a background merge service next to HDFS.</p>
+
+<h3>WHO questions</h3>
+<p class="q">Who is the user of this system?</p><p class="a">Hadoop administrators who run it as a background merge service; analysts benefit through faster jobs without changing their code (if a reader library uses the index).</p>
+<p class="q">Who wrote the base paper?</p><p class="a">Liu, Jin, Wang and Li, in Concurrency and Computation: Practice and Experience (Wiley), 2024.</p>
+<p class="q">Who decides which files go together?</p><p class="a">Nobody manually: the miner learns it from the audit log.</p>
+<p class="q">Who reads the audit log?</p><p class="a"><code>mine.py</code> (for grouping) and <code>verify_sealed.py</code> (to check for rewrites).</p>
+<p class="q">Who knows the true groups?</p><p class="a">Only the workload generator and the scoring function (<code>hidden_sets*.json</code>). The merger never reads them.</p>
+
+<h3>Tricky follow-ups</h3>
+<p class="q">Isn't it cheating that you generated the access pattern yourselves?</p><p class="a">The merger never sees the ground truth; it only sees the audit log, as it would in production. We also varied locality and drift and report the cases where we do not win.</p>
+<p class="q">Real users don't read in neat 10-sensor groups.</p><p class="a">That's true, so we added noise: 10% skipped files, 5% stray reads, a Zipf-like popularity and 50% drift. Precision stayed 1.000. More chaotic workloads would lower recall, which we list as a limitation.</p>
+<p class="q">What if a file belongs to two groups?</p><p class="a">It can only be stored once. Our clustering gives each sensor one cluster, so the second group pays an extra read. Replicating hot files into both groups is possible future work.</p>
+<p class="q">Does merging lose data or break HDFS features?</p><p class="a">No. Containers are normal HDFS files with the usual replication and checksums; every read is checked for the exact length.</p>
+<p class="q">Why does memory not improve over other archives?</p><p class="a">Any archive reduces the object count about equally. Our contribution is the read side and the incremental, no-rewrite property.</p>
+<p class="q">What would you do next?</p><p class="a">A real multi-node cluster with 128 MB containers, real production audit logs, a Spark reader, incremental tail-reading of the log, deletes and compaction, and the exact base-paper implementation.</p>
+
+<h2>39. Numbers to remember</h2>
+<table>
+<tr><th>What</th><th>Number</th></tr>
+<tr><td>Files in runs</td><td>2,000 / 20,000 / 100,000 (+ 2,000 wiki, 2,000 images)</td></tr>
+<tr><td>NameNode objects, 100k</td><td>raw 201,001 → 544 (99.7% fewer)</td></tr>
+<tr><td>Measured NameNode metadata, 20k</td><td>3,225.7 KB → 7.8 KB (≈ 411×)</td></tr>
+<tr><td>Blocks/job, 100k</td><td>raw 27.11 · cpe2024 6.57 · arrival 6.58 · path 6.07 · coaccess 2.65 · <b>online 1.91</b></td></tr>
+<tr><td>Blocks/job on new data, 100k</td><td>coaccess 5.36 · <b>online 3.15</b></td></tr>
+<tr><td>Native latency, 100k</td><td>raw 19.7 · HAR 49.3 · Seq scan 151.8 · Seq indexed 11.7 · cpe2024 5.7 · <b>online 3.4 ms</b></td></tr>
+<tr><td>Cost J, 100k</td><td>raw 0.667 · cpe2024 0.0821 · <b>online 0.0244</b></td></tr>
+<tr><td>Mining</td><td>precision 1.000, recall 0.978–1.000; after drift the static map ≈ 0.5</td></tr>
+<tr><td>Bytes written, 100k</td><td>563 MB incremental vs 1,916 MB rebuild</td></tr>
+<tr><td>Sealed rewrites</td><td>0 in 8 runs</td></tr>
+<tr><td>Settings</td><td>GAP 0.6 s · MIN_SUP 3 · LIVE_MIN_SUP 2 · MAX_SET 20 · BUCKET 12 · block 1 MiB · DRIFT 0.5 · LOCALITY 0.3</td></tr>
+</table>
+
+<h2>40. Glossary</h2>
+<table>
+<tr><td><b>Block</b></td><td>Fixed-size piece of an HDFS file; the unit of storage and of NameNode block metadata.</td></tr>
+<tr><td><b>BlockInfo / INode</b></td><td>Java classes in the NameNode for blocks and for files or folders.</td></tr>
+<tr><td><b>Container</b></td><td>A big file holding many small files.</td></tr>
+<tr><td><b>Co-access</b></td><td>Being read in the same job.</td></tr>
+<tr><td><b>DataNode</b></td><td>HDFS worker that stores blocks.</td></tr>
+<tr><td><b>Drift</b></td><td>Change in what users read together.</td></tr>
+<tr><td><b>HAR</b></td><td>Hadoop Archive, Hadoop's built-in small-file archive.</td></tr>
+<tr><td><b>JMX</b></td><td>Java management interface; the NameNode publishes its statistics at <code>/jmx</code>.</td></tr>
+<tr><td><b>jcmd</b></td><td>JDK tool that sends diagnostic commands to a running JVM.</td></tr>
+<tr><td><b>Manifest</b></td><td>List of [path, size, sensor, time] for every generated file.</td></tr>
+<tr><td><b>Micro-batch</b></td><td>A group of files that arrive together and are merged together.</td></tr>
+<tr><td><b>NameNode</b></td><td>HDFS master holding all metadata in RAM.</td></tr>
+<tr><td><b>Sealed</b></td><td>Finished and never written again.</td></tr>
+<tr><td><b>SequenceFile</b></td><td>Hadoop file of binary key/value records.</td></tr>
+<tr><td><b>Session</b></td><td>Opens with no gap above 0.6 s, which equals one job.</td></tr>
+<tr><td><b>Support</b></td><td>How many sessions a pair appeared in.</td></tr>
+<tr><td><b>Union-find</b></td><td>Data structure for merging groups quickly (find root, join roots).</td></tr>
+<tr><td><b>WebHDFS</b></td><td>HDFS REST API over HTTP (port 9870).</td></tr>
+<tr><td><b>WSL2</b></td><td>Windows Subsystem for Linux, which runs Ubuntu on Windows.</td></tr>
+</table>
+
+<h2>41. Demo script (about 5 minutes)</h2>
+<ol>
+<li>Open <code>dashboard/index.html</code> and read the four headline tiles.</li>
+<li>Walk through the block diagram, boxes 1 → 7, using section 7 of this guide.</li>
+<li>In the live block view, press ▶ a few times. Point out that the blue blocks are fewer for <i>online</i> and compare the averages (online 1.83, arrival 2.70, path 3.68).</li>
+<li>In Compare methods, switch to "scattered groups": path order gets worse while online stays the same. Then switch to "no drift" and admit that mining once is as good there.</li>
+<li>Show the real HAR and SequenceFile chart: HAR is slowest.</li>
+<li>Optional, live in WSL:
+<pre>start-dfs.sh
+cd ~/bigdata/project && ./run_experiment.sh tiny
+grep cmd=open $HADOOP_HOME/logs/hdfs-audit.log | tail -3
+hdfs dfs -ls -R /bd18_tiny/tiny</pre>
+Then open <code>http://localhost:9870</code> → Utilities → Browse the file system.</li>
+<li>Show the GitHub repository and its commit history.</li>
+</ol>
+<p class="small">Generated from the project's code and result files. All numbers come from results/ in the repository.</p>
+</body>
+</html>
