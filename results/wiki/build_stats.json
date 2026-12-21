@@ -1,0 +1,109 @@
+{
+ "cpe2024": {
+  "plan_s": 5.94,
+  "upload_s": 14.77,
+  "bytes_written": 4461360,
+  "containers": 6,
+  "per_batch_s": [
+   4.94,
+   4.86,
+   4.65,
+   6.26
+  ],
+  "sealed_rewritten_bytes": 0,
+  "index_bytes": 175340,
+  "metadata_bytes_written": 596300,
+  "hash_buckets": 4,
+  "rehashes": 0
+ },
+ "arrival": {
+  "plan_s": 0.05,
+  "upload_s": 6.51,
+  "bytes_written": 4461360,
+  "containers": 4,
+  "per_batch_s": [
+   1.78,
+   1.66,
+   1.55,
+   1.57
+  ],
+  "sealed_rewritten_bytes": 0,
+  "index_bytes": 156797
+ },
+ "path": {
+  "plan_s": 0.05,
+  "upload_s": 6.39,
+  "bytes_written": 4461360,
+  "containers": 4,
+  "per_batch_s": [
+   1.67,
+   1.61,
+   1.58,
+   1.58
+  ],
+  "sealed_rewritten_bytes": 0,
+  "index_bytes": 150942
+ },
+ "coaccess": {
+  "plan_s": 0.05,
+  "upload_s": 6.36,
+  "bytes_written": 4461360,
+  "containers": 4,
+  "per_batch_s": [
+   1.7,
+   1.54,
+   1.64,
+   1.52
+  ],
+  "sealed_rewritten_bytes": 0,
+  "index_bytes": 158933
+ },
+ "online": {
+  "plan_s": 30.85,
+  "upload_s": 6.36,
+  "bytes_written": 4461360,
+  "containers": 4,
+  "per_batch_s": [
+   1.77,
+   1.55,
+   1.55,
+   1.53
+  ],
+  "sealed_rewritten_bytes": 0,
+  "index_bytes": 154912
+ },
+ "rebuild_each_batch_bytes": 15168084,
+ "live_jobs_seconds": 107.6,
+ "online_mining": [
+  {
+   "batch": 1,
+   "recent_sessions": 30,
+   "clusters": 28,
+   "online_precision": 1.0,
+   "online_recall": 0.8,
+   "static_precision": 0.596,
+   "static_recall": 0.596,
+   "mine_s": 10.35
+  },
+  {
+   "batch": 2,
+   "recent_sessions": 60,
+   "clusters": 10,
+   "online_precision": 1.0,
+   "online_recall": 1.0,
+   "static_precision": 0.596,
+   "static_recall": 0.596,
+   "mine_s": 10.31
+  },
+  {
+   "batch": 3,
+   "recent_sessions": 90,
+   "clusters": 10,
+   "online_precision": 1.0,
+   "online_recall": 1.0,
+   "static_precision": 0.596,
+   "static_recall": 0.596,
+   "mine_s": 10.14
+  }
+ ]
+}

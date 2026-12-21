@@ -1,0 +1,8 @@
+{'method': 'har', 'copies': 20, 'namenode_objects': 139, 'estimate_150B': 20850, 'measured_inode_block_bytes': 9728, 'measured_total_live_heap_delta': 620}
+{'method': 'seqfile', 'copies': 20, 'namenode_objects': 114, 'estimate_150B': 17100, 'measured_inode_block_bytes': 7840, 'measured_total_live_heap_delta': 12254}
+{'method': 'cpe2024', 'copies': 20, 'namenode_objects': 169, 'estimate_150B': 25350, 'measured_inode_block_bytes': 12408, 'measured_total_live_heap_delta': 29287}
+{'method': 'arrival', 'copies': 20, 'namenode_objects': 114, 'estimate_150B': 17100, 'measured_inode_block_bytes': 7840, 'measured_total_live_heap_delta': 12544}
+{'method': 'path', 'copies': 20, 'namenode_objects': 114, 'estimate_150B': 17100, 'measured_inode_block_bytes': 7840, 'measured_total_live_heap_delta': 12804}
+{'method': 'coaccess', 'copies': 20, 'namenode_objects': 114, 'estimate_150B': 17100, 'measured_inode_block_bytes': 7840, 'measured_total_live_heap_delta': 13648}
+{'method': 'online', 'copies': 20, 'namenode_objects': 114, 'estimate_150B': 17100, 'measured_inode_block_bytes': 7840, 'measured_total_live_heap_delta': 8290}
+{'method': 'raw', 'copies': 1, 'namenode_objects': 40401, 'estimate_150B': 6060150, 'measured_inode_block_bytes': 3225664, 'measured_total_live_heap_delta': 8416616}

@@ -1,0 +1,58 @@
+===== Sun Dec 13 12:13:13 PM UTC 2026 run=tiny locality=0.3 drift=0.5 =====
+run=tiny: 2000 files (0 newly written), 11.5 MB total, 10 hidden sets, 5 of them drift -> /home/kira/bigdata/project/data/tiny/raw
+         101         2000           11462220 /bd18_tiny/raw
+{'heap_used_bytes': 86277248, 'files_total': 2106, 'blocks_total': 2001}
+  train job 25/150  elapsed 28s
+  train job 50/150  elapsed 56s
+  train job 75/150  elapsed 84s
+  train job 100/150  elapsed 112s
+  train job 125/150  elapsed 139s
+  train job 150/150  elapsed 167s
+training workload finished
+wrote 60 evaluation jobs (24 on new data), avg 26.9 files/job
+audit 'open' events used: 8116
+sessions (jobs) found: 150
+clusters: 10  (largest 10)
+pair precision 1.000   pair recall 1.000
+cpe2024   batch 0: 1400 files, 8.0 MB, 6.9s
+arrival   batch 0: 1400 files, 8.0 MB, 1.8s
+path      batch 0: 1400 files, 8.0 MB, 1.7s
+coaccess  batch 0: 1400 files, 8.0 MB, 1.8s
+online    batch 0: 1400 files, 8.0 MB, 1.8s
+batch 1: running 30 live jobs on the newest raw files ...
+  live b1 job 25/30  elapsed 28s
+  re-mined: 28 clusters | vs drifted truth: online P=1.0 R=0.8   static P=0.596 R=0.596
+cpe2024   batch 1: 200 files, 1.1 MB, 7.2s
+arrival   batch 1: 200 files, 1.1 MB, 2.1s
+path      batch 1: 200 files, 1.1 MB, 2.0s
+coaccess  batch 1: 200 files, 1.1 MB, 1.8s
+online    batch 1: 200 files, 1.1 MB, 2.2s
+batch 2: running 30 live jobs on the newest raw files ...
+  live b2 job 25/30  elapsed 28s
+  re-mined: 10 clusters | vs drifted truth: online P=1.0 R=1.0   static P=0.596 R=0.596
+cpe2024   batch 2: 200 files, 1.2 MB, 5.3s
+arrival   batch 2: 200 files, 1.2 MB, 1.8s
+path      batch 2: 200 files, 1.2 MB, 1.8s
+coaccess  batch 2: 200 files, 1.2 MB, 1.7s
+online    batch 2: 200 files, 1.2 MB, 1.8s
+batch 3: running 30 live jobs on the newest raw files ...
+  live b3 job 25/30  elapsed 28s
+  re-mined: 10 clusters | vs drifted truth: online P=1.0 R=1.0   static P=0.596 R=0.596
+cpe2024   batch 3: 200 files, 1.2 MB, 5.2s
+arrival   batch 3: 200 files, 1.2 MB, 1.7s
+path      batch 3: 200 files, 1.2 MB, 1.7s
+coaccess  batch 3: 200 files, 1.2 MB, 1.7s
+online    batch 3: 200 files, 1.2 MB, 1.8s
+done. build stats saved.
+{'method': 'raw', 'namenode_objects': 4101, 'blocks_per_job': 26.92, 'blocks_per_job_new': 26.88, 'requests_per_job': 26.92, 'latency_ms_per_job': 104.4, 'throughput_MBps': 1.44}
+{'method': 'cpe2024', 'namenode_objects': 24, 'blocks_per_job': 2.55, 'blocks_per_job_new': 2.79, 'requests_per_job': 17.73, 'latency_ms_per_job': 80.8, 'throughput_MBps': 1.87}
+{'method': 'arrival', 'namenode_objects': 19, 'blocks_per_job': 2.7, 'blocks_per_job_new': 3.17, 'requests_per_job': 17.73, 'latency_ms_per_job': 81.5, 'throughput_MBps': 1.85}
+{'method': 'path', 'namenode_objects': 19, 'blocks_per_job': 3.68, 'blocks_per_job_new': 4.33, 'requests_per_job': 13.6, 'latency_ms_per_job': 62.1, 'throughput_MBps': 2.42}
+{'method': 'coaccess', 'namenode_objects': 19, 'blocks_per_job': 2.12, 'blocks_per_job_new': 3.33, 'requests_per_job': 7.8, 'latency_ms_per_job': 35.0, 'throughput_MBps': 4.3}
+{'method': 'online', 'namenode_objects': 19, 'blocks_per_job': 1.83, 'blocks_per_job_new': 2.58, 'requests_per_job': 4.53, 'latency_ms_per_job': 21.2, 'throughput_MBps': 7.11}
+
+NameNode right now: {'heap_used_bytes': 76424400, 'files_total': 2136, 'blocks_total': 2072}
+cost J (lower is better): {'raw': 0.6667, 'cpe2024': 0.0335, 'arrival': 0.035, 'path': 0.0471, 'coaccess': 0.0278, 'online': 0.0242}
+saved: /home/kira/bigdata/project/results/tiny/summary.csv
+saved /home/kira/bigdata/project/results/tiny/results.png
+===== finished tiny Sun Dec 13 12:20:14 PM UTC 2026 =====

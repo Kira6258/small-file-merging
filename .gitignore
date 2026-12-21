@@ -1,0 +1,14 @@
+# generated data and intermediate files (re-created by the scripts)
+data/
+build/
+plan/
+cache/
+__pycache__/
+*.pyc
+*.class
+nohup.out
+# local leftovers, not part of the project
+old/
+patch_real.py
+start_large.sh
+~$*

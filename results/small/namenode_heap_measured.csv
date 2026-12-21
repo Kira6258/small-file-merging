@@ -1,0 +1,9 @@
+method,copies,namenode_objects,estimate_150B,measured_inode_block_bytes,measured_total_live_heap_delta
+har,20,139,20850,9728,620
+seqfile,20,114,17100,7840,12254
+cpe2024,20,169,25350,12408,29287
+arrival,20,114,17100,7840,12544
+path,20,114,17100,7840,12804
+coaccess,20,114,17100,7840,13648
+online,20,114,17100,7840,8290
+raw,1,40401,6060150,3225664,8416616

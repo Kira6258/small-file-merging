@@ -1,0 +1,112 @@
+===== Mon Dec 14 11:26:42 AM UTC 2026 dataset=wiki =====
+  wiki cat 0 (Category:Distributed_computing): 2 articles
+  wiki cat 1 (Category:Machine_learning): 2 articles
+Traceback (most recent call last):
+  File "/home/kira/bigdata/project/gen_real_data.py", line 125, in <module>
+    manifest, sets, written = build_wiki()
+                              ^^^^^^^^^^^^
+  File "/home/kira/bigdata/project/gen_real_data.py", line 64, in build_wiki
+    articles = fetch_wiki_articles()
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kira/bigdata/project/gen_real_data.py", line 49, in fetch_wiki_articles
+    er.raise_for_status()
+  File "/home/kira/bd18env/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=Astronomy%7CCallisto+%28moon%29%7CCentaur+%28small+Solar+System+body%29%7CCraig+Chester+%28astronomer%29%7CClaimed+moons+of+Earth%7CClearing+the+neighbourhood%7CCNEOS+2014-01-08%7CColonization+of+the+Solar+System%7CComet%7CCosmic+shoreline&format=json
+===== Mon Dec 14 11:27:09 AM UTC 2026 dataset=wiki =====
+  wiki cat 0 (Category:Distributed_computing): 2 articles
+  wiki cat 1 (Category:Machine_learning): 2 articles
+Traceback (most recent call last):
+  File "/home/kira/bigdata/project/gen_real_data.py", line 133, in <module>
+    manifest, sets, written = build_wiki()
+                              ^^^^^^^^^^^^
+  File "/home/kira/bigdata/project/gen_real_data.py", line 72, in build_wiki
+    articles = fetch_wiki_articles()
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kira/bigdata/project/gen_real_data.py", line 57, in fetch_wiki_articles
+    er.raise_for_status()
+  File "/home/kira/bd18env/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exlimit=max&titles=Deep+space+exploration%7CDeimos+%28moon%29%7CDetached+object%7CDiscovery+and+exploration+of+the+Solar+System%7CDisturbance+storm+time+index%7CDwarf+planet%7CDysnomia+%28moon%29%7CEarth%7CEarth+trojan%7CEffects+of+Planet+Nine+on+trans-Neptunian+objects%7CEris+%28dwarf+planet%29%7CEuropa+%28moon%29%7CExoasteroid%7CExtreme+trans-Neptunian+object%7CFifth+Giant%7CFive-planet+Nice+model%7CFormation+and+evolution+of+Earth+in+the+solar+system%7CFormation+and+evolution+of+the+Solar+System%7CFormation+of+Jupiter%7CGalilean+moons&format=json
+===== Mon Dec 14 11:27:44 AM UTC 2026 dataset=wiki =====
+Traceback (most recent call last):
+  File "/home/kira/bigdata/project/gen_real_data.py", line 133, in <module>
+    manifest, sets, written = build_wiki()
+                              ^^^^^^^^^^^^
+  File "/home/kira/bigdata/project/gen_real_data.py", line 72, in build_wiki
+    articles = fetch_wiki_articles()
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kira/bigdata/project/gen_real_data.py", line 38, in fetch_wiki_articles
+    r.raise_for_status()
+  File "/home/kira/bd18env/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category%3ADistributed_computing&cmtype=page&cmlimit=50&format=json
+===== Mon Dec 14 11:51:42 AM UTC 2026 dataset=wiki =====
+downloading WikiText-2 (real Wikipedia articles, ~10.8 MB)...
+dataset=wiki run=wiki: 2000 files (2000 newly written), 4.46 MB total, 10 sets, 5 drift -> /home/kira/bigdata/project/data/wiki/raw
+test: Call From LAPTOP-MDNRME45/127.0.1.1 to localhost:9000 failed on connection exception: java.net.ConnectException: Connection refused; For more details see:  http://wiki.apache.org/hadoop/ConnectionRefused
+loading wiki files into HDFS ...
+mkdir: Call From LAPTOP-MDNRME45/127.0.1.1 to localhost:9000 failed on connection exception: java.net.ConnectException: Connection refused; For more details see:  http://wiki.apache.org/hadoop/ConnectionRefused
+===== Mon Dec 14 11:52:21 AM UTC 2026 dataset=wiki =====
+dataset=wiki run=wiki: 2000 files (0 newly written), 4.46 MB total, 10 sets, 5 drift -> /home/kira/bigdata/project/data/wiki/raw
+loading wiki files into HDFS ...
+
+real	1m36.222s
+user	0m13.774s
+sys	0m6.170s
+         101         2000            4461360 /bd18_wiki/raw
+{'heap_used_bytes': 239533984, 'files_total': 128259, 'blocks_total': 131107}
+  train job 25/150  elapsed 31s
+  train job 50/150  elapsed 61s
+  train job 75/150  elapsed 90s
+  train job 100/150  elapsed 118s
+  train job 125/150  elapsed 147s
+  train job 150/150  elapsed 175s
+training workload finished
+wrote 60 evaluation jobs (24 on new data), avg 26.9 files/job
+audit 'open' events used: 8116
+sessions (jobs) found: 150
+clusters: 10  (largest 10)
+pair precision 1.000   pair recall 1.000
+cpe2024   batch 0: 1400 files, 3.1 MB, 4.9s
+arrival   batch 0: 1400 files, 3.1 MB, 1.8s
+path      batch 0: 1400 files, 3.1 MB, 1.7s
+coaccess  batch 0: 1400 files, 3.1 MB, 1.7s
+online    batch 0: 1400 files, 3.1 MB, 1.8s
+batch 1: running 30 live jobs on the newest raw files ...
+  live b1 job 25/30  elapsed 28s
+  re-mined: 28 clusters | vs drifted truth: online P=1.0 R=0.8   static P=0.596 R=0.596
+cpe2024   batch 1: 200 files, 0.4 MB, 4.9s
+arrival   batch 1: 200 files, 0.4 MB, 1.7s
+path      batch 1: 200 files, 0.4 MB, 1.6s
+coaccess  batch 1: 200 files, 0.4 MB, 1.5s
+online    batch 1: 200 files, 0.4 MB, 1.6s
+batch 2: running 30 live jobs on the newest raw files ...
+  live b2 job 25/30  elapsed 28s
+  re-mined: 10 clusters | vs drifted truth: online P=1.0 R=1.0   static P=0.596 R=0.596
+cpe2024   batch 2: 200 files, 0.4 MB, 4.7s
+arrival   batch 2: 200 files, 0.4 MB, 1.5s
+path      batch 2: 200 files, 0.4 MB, 1.6s
+coaccess  batch 2: 200 files, 0.4 MB, 1.6s
+online    batch 2: 200 files, 0.4 MB, 1.6s
+batch 3: running 30 live jobs on the newest raw files ...
+  live b3 job 25/30  elapsed 28s
+  re-mined: 10 clusters | vs drifted truth: online P=1.0 R=1.0   static P=0.596 R=0.596
+cpe2024   batch 3: 200 files, 0.4 MB, 6.3s
+arrival   batch 3: 200 files, 0.4 MB, 1.6s
+path      batch 3: 200 files, 0.4 MB, 1.6s
+coaccess  batch 3: 200 files, 0.4 MB, 1.5s
+online    batch 3: 200 files, 0.4 MB, 1.5s
+done. build stats saved.
+{'method': 'raw', 'namenode_objects': 4101, 'blocks_per_job': 26.92, 'blocks_per_job_new': 26.88, 'requests_per_job': 26.92, 'latency_ms_per_job': 106.0, 'throughput_MBps': 0.64}
+{'method': 'cpe2024', 'namenode_objects': 17, 'blocks_per_job': 1.37, 'blocks_per_job_new': 1.54, 'requests_per_job': 8.9, 'latency_ms_per_job': 49.9, 'throughput_MBps': 1.35}
+{'method': 'arrival', 'namenode_objects': 11, 'blocks_per_job': 1.58, 'blocks_per_job_new': 2.08, 'requests_per_job': 8.88, 'latency_ms_per_job': 44.6, 'throughput_MBps': 1.52}
+{'method': 'path', 'namenode_objects': 11, 'blocks_per_job': 1.7, 'blocks_per_job_new': 2.42, 'requests_per_job': 12.47, 'latency_ms_per_job': 59.9, 'throughput_MBps': 1.13}
+{'method': 'coaccess', 'namenode_objects': 11, 'blocks_per_job': 1.63, 'blocks_per_job_new': 2.42, 'requests_per_job': 7.75, 'latency_ms_per_job': 37.8, 'throughput_MBps': 1.79}
+{'method': 'online', 'namenode_objects': 11, 'blocks_per_job': 1.63, 'blocks_per_job_new': 2.42, 'requests_per_job': 4.55, 'latency_ms_per_job': 21.7, 'throughput_MBps': 3.11}
+
+NameNode right now: {'heap_used_bytes': 152793088, 'files_total': 128288, 'blocks_total': 131140}
+cost J (lower is better): {'raw': 0.6667, 'cpe2024': 0.0183, 'arrival': 0.0205, 'path': 0.0219, 'coaccess': 0.0211, 'online': 0.0211}
+saved: /home/kira/bigdata/project/results/wiki/summary.csv
+saved /home/kira/bigdata/project/results/wiki/results.png
+===== finished wiki Mon Dec 14 12:01:33 PM UTC 2026 =====

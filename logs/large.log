@@ -1,0 +1,132 @@
+===== Sun Dec 13 02:20:18 PM UTC 2026 run=large locality=0.3 drift=0.5 =====
+run=large: 100000 files (0 newly written), 563.4 MB total, 100 hidden sets, 50 of them drift -> /home/kira/bigdata/project/data/large/raw
+loading raw files into HDFS ...
+
+real	35m20.013s
+user	2m18.637s
+sys	3m41.295s
+        1001       100000          563370799 /bd18_large/raw
+{'heap_used_bytes': 181294496, 'files_total': 123804, 'blocks_total': 124312}
+  train job 25/1500  elapsed 28s
+  train job 50/1500  elapsed 56s
+  train job 75/1500  elapsed 83s
+  train job 100/1500  elapsed 111s
+  train job 125/1500  elapsed 139s
+  train job 150/1500  elapsed 166s
+  train job 175/1500  elapsed 194s
+  train job 200/1500  elapsed 221s
+  train job 225/1500  elapsed 249s
+  train job 250/1500  elapsed 276s
+  train job 275/1500  elapsed 304s
+  train job 300/1500  elapsed 331s
+  train job 325/1500  elapsed 359s
+  train job 350/1500  elapsed 386s
+  train job 375/1500  elapsed 413s
+  train job 400/1500  elapsed 441s
+  train job 425/1500  elapsed 468s
+  train job 450/1500  elapsed 496s
+  train job 475/1500  elapsed 523s
+  train job 500/1500  elapsed 550s
+  train job 525/1500  elapsed 578s
+  train job 550/1500  elapsed 605s
+  train job 575/1500  elapsed 632s
+  train job 600/1500  elapsed 660s
+  train job 625/1500  elapsed 687s
+  train job 650/1500  elapsed 714s
+  train job 675/1500  elapsed 742s
+  train job 700/1500  elapsed 769s
+  train job 725/1500  elapsed 796s
+  train job 750/1500  elapsed 824s
+  train job 775/1500  elapsed 851s
+  train job 800/1500  elapsed 878s
+  train job 825/1500  elapsed 906s
+  train job 850/1500  elapsed 933s
+  train job 875/1500  elapsed 960s
+  train job 900/1500  elapsed 988s
+  train job 925/1500  elapsed 1015s
+  train job 950/1500  elapsed 1043s
+  train job 975/1500  elapsed 1070s
+  train job 1000/1500  elapsed 1097s
+  train job 1025/1500  elapsed 1124s
+  train job 1050/1500  elapsed 1152s
+  train job 1075/1500  elapsed 1179s
+  train job 1100/1500  elapsed 1206s
+  train job 1125/1500  elapsed 1234s
+  train job 1150/1500  elapsed 1261s
+  train job 1175/1500  elapsed 1288s
+  train job 1200/1500  elapsed 1316s
+  train job 1225/1500  elapsed 1343s
+  train job 1250/1500  elapsed 1370s
+  train job 1275/1500  elapsed 1398s
+  train job 1300/1500  elapsed 1425s
+  train job 1325/1500  elapsed 1452s
+  train job 1350/1500  elapsed 1479s
+  train job 1375/1500  elapsed 1507s
+  train job 1400/1500  elapsed 1534s
+  train job 1425/1500  elapsed 1561s
+  train job 1450/1500  elapsed 1589s
+  train job 1475/1500  elapsed 1616s
+  train job 1500/1500  elapsed 1643s
+training workload finished
+wrote 500 evaluation jobs (166 on new data), avg 27.1 files/job
+audit 'open' events used: 81280
+sessions (jobs) found: 1500
+clusters: 119  (largest 10)
+pair precision 1.000   pair recall 0.978
+cpe2024   batch 0: 70000 files, 394.7 MB, 169.1s
+arrival   batch 0: 70000 files, 394.7 MB, 13.0s
+path      batch 0: 70000 files, 394.7 MB, 12.6s
+coaccess  batch 0: 70000 files, 394.7 MB, 11.8s
+online    batch 0: 70000 files, 394.7 MB, 8.1s
+batch 1: running 150 live jobs on the newest raw files ...
+  live b1 job 25/150  elapsed 29s
+  live b1 job 50/150  elapsed 58s
+  live b1 job 75/150  elapsed 86s
+  live b1 job 100/150  elapsed 114s
+  live b1 job 125/150  elapsed 142s
+  live b1 job 150/150  elapsed 170s
+  re-mined: 452 clusters | vs drifted truth: online P=0.898 R=0.477   static P=0.509 R=0.497
+cpe2024   batch 1: 10000 files, 56.3 MB, 28.0s
+arrival   batch 1: 10000 files, 56.3 MB, 2.3s
+path      batch 1: 10000 files, 56.3 MB, 2.4s
+coaccess  batch 1: 10000 files, 56.3 MB, 2.3s
+online    batch 1: 10000 files, 56.3 MB, 2.4s
+batch 2: running 150 live jobs on the newest raw files ...
+  live b2 job 25/150  elapsed 28s
+  live b2 job 50/150  elapsed 56s
+  live b2 job 75/150  elapsed 84s
+  live b2 job 100/150  elapsed 112s
+  live b2 job 125/150  elapsed 140s
+  live b2 job 150/150  elapsed 168s
+  re-mined: 340 clusters | vs drifted truth: online P=0.974 R=0.671   static P=0.509 R=0.497
+cpe2024   batch 2: 10000 files, 56.1 MB, 36.5s
+arrival   batch 2: 10000 files, 56.1 MB, 3.0s
+path      batch 2: 10000 files, 56.1 MB, 3.1s
+coaccess  batch 2: 10000 files, 56.1 MB, 2.9s
+online    batch 2: 10000 files, 56.1 MB, 3.1s
+batch 3: running 150 live jobs on the newest raw files ...
+  live b3 job 25/150  elapsed 29s
+  live b3 job 50/150  elapsed 57s
+  live b3 job 75/150  elapsed 85s
+  live b3 job 100/150  elapsed 113s
+  live b3 job 125/150  elapsed 142s
+  live b3 job 150/150  elapsed 170s
+  re-mined: 260 clusters | vs drifted truth: online P=0.997 R=0.809   static P=0.509 R=0.497
+cpe2024   batch 3: 10000 files, 56.2 MB, 30.5s
+arrival   batch 3: 10000 files, 56.2 MB, 2.5s
+path      batch 3: 10000 files, 56.2 MB, 2.6s
+coaccess  batch 3: 10000 files, 56.2 MB, 2.7s
+online    batch 3: 10000 files, 56.2 MB, 2.9s
+done. build stats saved.
+{'method': 'raw', 'namenode_objects': 201001, 'blocks_per_job': 27.11, 'blocks_per_job_new': 27.13, 'requests_per_job': 27.11, 'latency_ms_per_job': 92.3, 'throughput_MBps': 1.66}
+{'method': 'cpe2024', 'namenode_objects': 803, 'blocks_per_job': 6.57, 'blocks_per_job_new': 8.41, 'requests_per_job': 12.94, 'latency_ms_per_job': 58.0, 'throughput_MBps': 2.65}
+{'method': 'arrival', 'namenode_objects': 544, 'blocks_per_job': 6.58, 'blocks_per_job_new': 8.48, 'requests_per_job': 12.93, 'latency_ms_per_job': 63.7, 'throughput_MBps': 2.41}
+{'method': 'path', 'namenode_objects': 544, 'blocks_per_job': 6.07, 'blocks_per_job_new': 6.28, 'requests_per_job': 11.26, 'latency_ms_per_job': 56.0, 'throughput_MBps': 2.74}
+{'method': 'coaccess', 'namenode_objects': 544, 'blocks_per_job': 2.65, 'blocks_per_job_new': 5.36, 'requests_per_job': 6.78, 'latency_ms_per_job': 31.7, 'throughput_MBps': 4.84}
+{'method': 'online', 'namenode_objects': 544, 'blocks_per_job': 1.91, 'blocks_per_job_new': 3.15, 'requests_per_job': 4.61, 'latency_ms_per_job': 23.5, 'throughput_MBps': 6.54}
+
+NameNode right now: {'heap_used_bytes': 226098136, 'files_total': 124026, 'blocks_total': 127070}
+cost J (lower is better): {'raw': 0.6667, 'cpe2024': 0.0821, 'arrival': 0.0818, 'path': 0.0755, 'coaccess': 0.0335, 'online': 0.0244}
+saved: /home/kira/bigdata/project/results/large/summary.csv
+saved /home/kira/bigdata/project/results/large/results.png
+===== finished large Sun Dec 13 03:44:45 PM UTC 2026 =====

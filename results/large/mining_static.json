@@ -1,0 +1,8 @@
+{
+ "opens": 81280,
+ "sessions": 1500,
+ "clusters": 119,
+ "largest": 10,
+ "precision": 1.0,
+ "recall": 0.978
+}

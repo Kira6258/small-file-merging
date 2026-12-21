@@ -1,0 +1,94 @@
+tiny {'cpe2024': {'containers_written': 3, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'arrival': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'path': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'coaccess': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'online': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}}
+small {'cpe2024': {'containers_written': 27, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'arrival': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'path': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'coaccess': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'online': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}}
+small_loc0 {'cpe2024': {'containers_written': 27, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'arrival': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'path': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'coaccess': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'online': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}}
+small_loc08 {'cpe2024': {'containers_written': 27, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'arrival': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'path': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'coaccess': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'online': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}}
+small_nodrift {'cpe2024': {'containers_written': 27, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'arrival': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'path': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'coaccess': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'online': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}}
+large {'cpe2024': {'containers_written': 135, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'arrival': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'path': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'coaccess': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'online': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}}
+wiki {'cpe2024': {'containers_written': 2, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'arrival': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'path': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'coaccess': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'online': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}}
+images {'cpe2024': {'containers_written': 2, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'arrival': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'path': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'coaccess': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}, 'online': {'containers_written': 4, 'written_more_than_once': 0, 'writes_to_sealed_files': 0}}
+== formats BD18_SCALE=small
+HAR batch 0 done, 78s
+HAR batch 1 done, 99s
+HAR batch 2 done, 118s
+HAR batch 3 done, 134s
+seqfile b00: 14000 files 7.4s
+seqfile b01: 2000 files 1.0s
+seqfile b02: 2000 files 1.4s
+seqfile b03: 2000 files 0.8s
+
+{'method': 'raw', 'namenode_objects': 40401, 'blocks_per_job': 27.09, 'latency_ms_median_pass': 25.35, 'latency_ms_min': 23.18, 'latency_ms_max': 31.14, 'merge_seconds': 0}
+{'method': 'har', 'namenode_objects': 138, 'blocks_per_job': 5.19, 'latency_ms_median_pass': 31.24, 'latency_ms_min': 31.17, 'latency_ms_max': 36.53, 'merge_seconds': 134.2}
+{'method': 'seqfile_scan', 'namenode_objects': 114, 'blocks_per_job': 33.53, 'latency_ms_median_pass': 41.85, 'latency_ms_min': 41.84, 'latency_ms_max': 42.28, 'merge_seconds': 12.0}
+{'method': 'seqfile_indexed', 'namenode_objects': 114, 'blocks_per_job': 4.7, 'latency_ms_median_pass': 10.23, 'latency_ms_min': 10.04, 'latency_ms_max': 10.79, 'merge_seconds': 12.0}
+{'method': 'cpe2024', 'namenode_objects': 169, 'blocks_per_job': 4.63, 'latency_ms_median_pass': 6.48, 'latency_ms_min': 6.36, 'latency_ms_max': 6.66, 'merge_seconds': 63.3}
+{'method': 'arrival', 'namenode_objects': 114, 'blocks_per_job': 4.64, 'latency_ms_median_pass': 5.92, 'latency_ms_min': 5.83, 'latency_ms_max': 5.98, 'merge_seconds': 7.9}
+{'method': 'path', 'namenode_objects': 114, 'blocks_per_job': 5.19, 'latency_ms_median_pass': 5.15, 'latency_ms_min': 5.03, 'latency_ms_max': 5.29, 'merge_seconds': 8.4}
+{'method': 'coaccess', 'namenode_objects': 114, 'blocks_per_job': 2.28, 'latency_ms_median_pass': 3.38, 'latency_ms_min': 3.33, 'latency_ms_max': 3.61, 'merge_seconds': 8.3}
+{'method': 'online', 'namenode_objects': 114, 'blocks_per_job': 1.56, 'latency_ms_median_pass': 2.59, 'latency_ms_min': 2.47, 'latency_ms_max': 2.65, 'merge_seconds': 12.2}
+== formats BD18_DATASET=wiki
+HAR batch 0 done, 13s
+HAR batch 1 done, 20s
+HAR batch 2 done, 27s
+HAR batch 3 done, 34s
+seqfile b00: 1400 files 1.0s
+seqfile b01: 200 files 0.1s
+seqfile b02: 200 files 0.1s
+seqfile b03: 200 files 0.1s
+
+{'method': 'raw', 'namenode_objects': 4101, 'blocks_per_job': 26.92, 'latency_ms_median_pass': 25.69, 'latency_ms_min': 24.0, 'latency_ms_max': 30.21, 'merge_seconds': 0}
+{'method': 'har', 'namenode_objects': 35, 'blocks_per_job': 1.7, 'latency_ms_median_pass': 27.43, 'latency_ms_min': 25.3, 'latency_ms_max': 30.02, 'merge_seconds': 34.0}
+{'method': 'seqfile_scan', 'namenode_objects': 12, 'blocks_per_job': 2.28, 'latency_ms_median_pass': 6.11, 'latency_ms_min': 5.43, 'latency_ms_max': 6.83, 'merge_seconds': 2.7}
+{'method': 'seqfile_indexed', 'namenode_objects': 12, 'blocks_per_job': 1.58, 'latency_ms_median_pass': 6.31, 'latency_ms_min': 5.13, 'latency_ms_max': 6.71, 'merge_seconds': 2.7}
+{'method': 'cpe2024', 'namenode_objects': 17, 'blocks_per_job': 1.37, 'latency_ms_median_pass': 4.1, 'latency_ms_min': 3.86, 'latency_ms_max': 4.19, 'merge_seconds': 20.7}
+{'method': 'arrival', 'namenode_objects': 11, 'blocks_per_job': 1.58, 'latency_ms_median_pass': 4.25, 'latency_ms_min': 3.9, 'latency_ms_max': 4.28, 'merge_seconds': 6.6}
+{'method': 'path', 'namenode_objects': 11, 'blocks_per_job': 1.7, 'latency_ms_median_pass': 5.56, 'latency_ms_min': 5.08, 'latency_ms_max': 5.74, 'merge_seconds': 6.4}
+{'method': 'coaccess', 'namenode_objects': 11, 'blocks_per_job': 1.63, 'latency_ms_median_pass': 3.7, 'latency_ms_min': 3.65, 'latency_ms_max': 3.91, 'merge_seconds': 6.4}
+{'method': 'online', 'namenode_objects': 11, 'blocks_per_job': 1.63, 'latency_ms_median_pass': 2.55, 'latency_ms_min': 2.46, 'latency_ms_max': 2.79, 'merge_seconds': 37.2}
+== formats BD18_DATASET=images
+HAR batch 0 done, 13s
+HAR batch 1 done, 19s
+HAR batch 2 done, 25s
+HAR batch 3 done, 32s
+seqfile b00: 1400 files 0.9s
+seqfile b01: 200 files 0.1s
+seqfile b02: 200 files 0.1s
+seqfile b03: 200 files 0.1s
+
+{'method': 'raw', 'namenode_objects': 4101, 'blocks_per_job': 26.92, 'latency_ms_median_pass': 26.61, 'latency_ms_min': 24.47, 'latency_ms_max': 27.89, 'merge_seconds': 0}
+{'method': 'har', 'namenode_objects': 36, 'blocks_per_job': 1.82, 'latency_ms_median_pass': 26.41, 'latency_ms_min': 23.4, 'latency_ms_max': 29.16, 'merge_seconds': 31.7}
+{'method': 'seqfile_scan', 'namenode_objects': 12, 'blocks_per_job': 2.35, 'latency_ms_median_pass': 5.59, 'latency_ms_min': 5.47, 'latency_ms_max': 6.03, 'merge_seconds': 2.4}
+{'method': 'seqfile_indexed', 'namenode_objects': 12, 'blocks_per_job': 1.63, 'latency_ms_median_pass': 5.48, 'latency_ms_min': 5.28, 'latency_ms_max': 5.62, 'merge_seconds': 2.4}
+{'method': 'cpe2024', 'namenode_objects': 17, 'blocks_per_job': 1.43, 'latency_ms_median_pass': 3.93, 'latency_ms_min': 3.58, 'latency_ms_max': 4.16, 'merge_seconds': 21.6}
+{'method': 'arrival', 'namenode_objects': 12, 'blocks_per_job': 1.6, 'latency_ms_median_pass': 4.05, 'latency_ms_min': 3.97, 'latency_ms_max': 4.09, 'merge_seconds': 6.8}
+{'method': 'path', 'namenode_objects': 12, 'blocks_per_job': 1.82, 'latency_ms_median_pass': 5.3, 'latency_ms_min': 5.18, 'latency_ms_max': 6.38, 'merge_seconds': 6.9}
+{'method': 'coaccess', 'namenode_objects': 12, 'blocks_per_job': 1.7, 'latency_ms_median_pass': 3.76, 'latency_ms_min': 3.55, 'latency_ms_max': 3.92, 'merge_seconds': 6.7}
+{'method': 'online', 'namenode_objects': 12, 'blocks_per_job': 1.7, 'latency_ms_median_pass': 2.54, 'latency_ms_min': 2.49, 'latency_ms_max': 2.69, 'merge_seconds': 37.5}
+== heap
+{'method': 'raw', 'namenode_objects': 40401, 'estimate_150B': 6060150, 'measured_inode_block_bytes': 3225664, 'measured_total_live_heap_delta': 9606448}
+{'method': 'har', 'namenode_objects': 139, 'estimate_150B': 20850, 'measured_inode_block_bytes': -1014272, 'measured_total_live_heap_delta': -2050352}
+{'method': 'seqfile', 'namenode_objects': 114, 'estimate_150B': 17100, 'measured_inode_block_bytes': 288, 'measured_total_live_heap_delta': -169688}
+{'method': 'cpe2024', 'namenode_objects': 169, 'estimate_150B': 25350, 'measured_inode_block_bytes': 5432, 'measured_total_live_heap_delta': -171528}
+{'method': 'arrival', 'namenode_objects': 114, 'estimate_150B': 17100, 'measured_inode_block_bytes': -96, 'measured_total_live_heap_delta': -232616}
+{'method': 'path', 'namenode_objects': 114, 'estimate_150B': 17100, 'measured_inode_block_bytes': 864, 'measured_total_live_heap_delta': -1056696}
+{'method': 'coaccess', 'namenode_objects': 114, 'estimate_150B': 17100, 'measured_inode_block_bytes': 864, 'measured_total_live_heap_delta': -233824}
+{'method': 'online', 'namenode_objects': 114, 'estimate_150B': 17100, 'measured_inode_block_bytes': 864, 'measured_total_live_heap_delta': -238752}
+== formats large
+HAR batch 0 done, 321s
+HAR batch 1 done, 374s
+HAR batch 2 done, 435s
+HAR batch 3 done, 489s
+seqfile b00: 70000 files 27.8s
+seqfile b01: 10000 files 4.2s
+seqfile b02: 10000 files 4.3s
+seqfile b03: 10000 files 5.4s
+
+{'method': 'raw', 'namenode_objects': 201001, 'blocks_per_job': 27.11, 'latency_ms_median_pass': 19.68, 'latency_ms_min': 19.28, 'latency_ms_max': 21.99, 'merge_seconds': 0}
+{'method': 'har', 'namenode_objects': 568, 'blocks_per_job': 6.07, 'latency_ms_median_pass': 49.33, 'latency_ms_min': 49.06, 'latency_ms_max': 56.99, 'merge_seconds': 488.6}
+{'method': 'seqfile_scan', 'namenode_objects': 547, 'blocks_per_job': 148.61, 'latency_ms_median_pass': 151.84, 'latency_ms_min': 149.91, 'latency_ms_max': 157.02, 'merge_seconds': 42.8}
+{'method': 'seqfile_indexed', 'namenode_objects': 547, 'blocks_per_job': 6.58, 'latency_ms_median_pass': 11.65, 'latency_ms_min': 11.5, 'latency_ms_max': 13.71, 'merge_seconds': 42.8}
+{'method': 'cpe2024', 'namenode_objects': 803, 'blocks_per_job': 6.57, 'latency_ms_median_pass': 5.7, 'latency_ms_min': 5.6, 'latency_ms_max': 8.76, 'merge_seconds': 264.1}
+{'method': 'arrival', 'namenode_objects': 544, 'blocks_per_job': 6.58, 'latency_ms_median_pass': 5.58, 'latency_ms_min': 5.49, 'latency_ms_max': 6.0, 'merge_seconds': 20.8}
+{'method': 'path', 'namenode_objects': 544, 'blocks_per_job': 6.07, 'latency_ms_median_pass': 5.2, 'latency_ms_min': 5.09, 'latency_ms_max': 5.59, 'merge_seconds': 20.6}
+{'method': 'coaccess', 'namenode_objects': 544, 'blocks_per_job': 2.65, 'latency_ms_median_pass': 3.81, 'latency_ms_min': 3.72, 'latency_ms_max': 4.2, 'merge_seconds': 19.6}
+{'method': 'online', 'namenode_objects': 544, 'blocks_per_job': 1.91, 'latency_ms_median_pass': 3.37, 'latency_ms_min': 3.13, 'latency_ms_max': 3.77, 'merge_seconds': 50.3}
+ALLDONE

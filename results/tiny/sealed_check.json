@@ -1,0 +1,27 @@
+{
+ "cpe2024": {
+  "containers_written": 3,
+  "written_more_than_once": 0,
+  "writes_to_sealed_files": 0
+ },
+ "arrival": {
+  "containers_written": 4,
+  "written_more_than_once": 0,
+  "writes_to_sealed_files": 0
+ },
+ "path": {
+  "containers_written": 4,
+  "written_more_than_once": 0,
+  "writes_to_sealed_files": 0
+ },
+ "coaccess": {
+  "containers_written": 4,
+  "written_more_than_once": 0,
+  "writes_to_sealed_files": 0
+ },
+ "online": {
+  "containers_written": 4,
+  "written_more_than_once": 0,
+  "writes_to_sealed_files": 0
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "arrival": {
+  "plan_s": 0.1,
+  "upload_s": 7.54,
+  "bytes_written": 11462220,
+  "containers": 4,
+  "per_batch_s": [
+   1.96,
+   1.85,
+   1.86,
+   1.96
+  ],
+  "index_bytes": 149265
+ },
+ "path": {
+  "plan_s": 0.05,
+  "upload_s": 6.55,
+  "bytes_written": 11462220,
+  "containers": 4,
+  "per_batch_s": [
+   1.78,
+   1.66,
+   1.6,
+   1.56
+  ],
+  "index_bytes": 143254
+ },
+ "coaccess": {
+  "plan_s": 0.06,
+  "upload_s": 7.77,
+  "bytes_written": 11462220,
+  "containers": 4,
+  "per_batch_s": [
+   1.72,
+   2.14,
+   1.87,
+   2.11
+  ],
+  "index_bytes": 151270
+ },
+ "rebuild_each_batch_bytes": 38901065
+}

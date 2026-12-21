@@ -1,0 +1,10 @@
+{
+ "namenode_now": {
+  "heap_used_bytes": 134041864,
+  "files_total": 22802,
+  "blocks_total": 24312
+ },
+ "rebuild_each_batch_bytes": 382797877,
+ "n_eval_jobs": 300,
+ "n_eval_jobs_new": 89
+}

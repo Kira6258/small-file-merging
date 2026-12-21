@@ -1,0 +1,10 @@
+method,namenode_objects,blocks_per_job,latency_ms_median_pass,latency_ms_min,latency_ms_max,merge_seconds
+raw,40401,27.09,25.35,23.18,31.14,0
+har,138,5.19,31.24,31.17,36.53,134.2
+seqfile_scan,114,33.53,41.85,41.84,42.28,12.0
+seqfile_indexed,114,4.7,10.23,10.04,10.79,12.0
+cpe2024,169,4.63,6.48,6.36,6.66,63.3
+arrival,114,4.64,5.92,5.83,5.98,7.9
+path,114,5.19,5.15,5.03,5.29,8.4
+coaccess,114,2.28,3.38,3.33,3.61,8.3
+online,114,1.56,2.59,2.47,2.65,12.2
