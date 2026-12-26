@@ -58,7 +58,7 @@ img { max-width: 100%; display: block; margin: 6pt auto; }
 <div class="p">Part D · Setup and results</div>
 <div>29. Experimental setup</div><div>30. Mining accuracy</div><div>31. Main results</div><div>32. Real HAR and SequenceFile</div><div>33. Locality and drift</div><div>34. Real-content datasets</div><div>35. NameNode memory</div><div>36. Merge overhead and the rewrite check</div>
 <div class="p">Part E · Defending the project</div>
-<div>37. Limitations, said honestly</div><div>38. Question bank (90+ questions)</div><div>39. Numbers to remember</div><div>40. Glossary</div><div>41. Demo script</div>
+<div>37. Limitations, said honestly</div><div>38. Question bank (90 questions)</div><div>39. Numbers to remember</div><div>40. Glossary</div><div>41. Demo script</div>
 </div>
 
 <!-- ======================================================= PART A -->
@@ -684,7 +684,7 @@ edges = [0, T_INIT] + [T_INIT + BATCH * i for i in range(1, (T - T_INIT) // BATC
 <p class="q">Why no prefetching?</p><p class="a">So that every gain comes from the layout alone. Reading extra bytes "just in case" would make every method look better and hide the effect.</p>
 <p class="q">Why the warm-up pass?</p><p class="a">The first pass fills OS and HDFS caches and opens connections. Discarding it makes the comparison fair.</p>
 <p class="q">Why interleave methods in the Java benchmark?</p><p class="a">So that background noise on the laptop hits all methods equally instead of one method being measured during a slow period.</p>
-<p class="q">Why simulate users instead of using a real log?</p><p class="a">No public HDFS audit log with co-access ground truth exists. Simulation lets us control locality and drift and score the mining against a known truth.</p>
+<p class="q">Why simulate users instead of using a real log?</p><p class="a">We did not find a public HDFS audit log to download. Simulation lets us control locality and drift and score the mining against a known truth.</p>
 <p class="q">Why only 100,000 files?</p><p class="a">On one laptop the 5-million-file run would take about 29 h to upload, about 3 days in total, and 150–200 GB of disk. Memory grows linearly, so we extrapolate.</p>
 <p class="q">Why three datasets?</p><p class="a">IoT is the target case at several scales; Wikipedia text and images show the method works with real file contents and sizes.</p>
 <p class="q">Why does cpe2024 have more NameNode objects than arrival?</p><p class="a">It seals archives at 4 MiB (more files) and keeps 4–64 metadata bucket files in HDFS.</p>

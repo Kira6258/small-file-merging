@@ -80,7 +80,7 @@ for i, t in enumerate(("Team 37", "BJ Kiranesh (CH.SC.U4AIE24006)", "Parinitha K
 d.add_page_break()
 
 # ------------------------------------------------------------------ abstract
-REPO = os.environ.get("BD18_REPO", "https://github.com/<your-username>/bd18-small-file-merging")
+REPO = os.environ.get("BD18_REPO", "https://github.com/Kira6258/small-file-merging")
 h("1. Problem ID")
 table("Problem summary", ["Item", "Details"], [
     ["Problem ID", "BD-18"],

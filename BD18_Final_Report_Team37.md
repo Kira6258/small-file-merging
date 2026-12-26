@@ -317,7 +317,7 @@ The next steps are to test with real audit logs, use Spark readers, implement th
 
 ## 8. GitHub Repository
 
-Committed version: https://github.com/<your-username>/bd18-small-file-merging
+Committed version: https://github.com/Kira6258/small-file-merging
 
 The repository holds all code, the result files of every run, the charts, this report and an interactive results website (dashboard/index.html). The website can be opened in any browser, or online through GitHub Pages.
 
