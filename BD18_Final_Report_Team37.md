@@ -22,7 +22,7 @@
 
 HDFS keeps the metadata of every file and block in NameNode memory. A small file costs at least one file object and one block object whatever its size, about 300 bytes by the usual rule of thumb, so millions of 1–10 KB files exhaust the NameNode long before the disks are full. Reading them is also slow, because every file needs its own open request and block read.
 
-Archives reduce the number of objects, but they pack files by arrival order or directory and ignore which files are read together. A job that needs 30 related files may still open many archives. Static archives must also be rebuilt as new files arrive. This project addresses both problems.
+Archives such as [1] reduce the number of objects, but they pack files by arrival order or directory and ignore which files are read together. A job that needs 30 related files may still open many archives. Static archives must also be rebuilt as new files arrive. This project addresses both problems.
 
 The objectives were:
 
@@ -30,7 +30,20 @@ The objectives were:
 1. Mine HDFS audit logs for co-access patterns.
 1. Merge newly arriving files incrementally, using the mined clusters.
 1. Evaluate NameNode memory, blocks read per job and merge overhead, without prefetching.
-Of the 21 papers in our literature survey, only Chettaoui and Hkiri [2] merge small files by access correlation, and it is unclear whether their method handles continuous arrivals without rebuilding archives. Incremental compaction [3] and memory-aware metadata management [4] are studied separately. No surveyed work combines access-driven merging, incremental arrival handling and joint reporting of NameNode memory and read performance, which is the gap this project targets.
+
+### 1.1 Related work
+
+Our literature survey covers 21 papers published between 2024 and 2026. The base paper by Liu et al. [1] merges small files into larger data files and spreads their metadata over several files with a dynamic hash function. New files go into one writable file, which becomes read-only when it reaches a size limit.
+
+Four papers deal with merging or indexing. CHAC [2] is the closest to our work. It groups small HDFS files by size, number of requests and requesting clients, using cosine similarity and hierarchical clustering. From what we could read, it is unclear whether it can take new files without rebuilding existing archives. Essameldin et al. [3] train reinforcement learning agents to decide when to compact small files and how to partition them in a data lakehouse. Mao and Hristidis [4] split LSM-tree compactions into smaller parts so that less data is rewritten. MIFS [5] lowers the cost of the file index in a flash file system.
+
+Seven papers study where data should be placed. HALO [6] predicts which data will be hot and places related data using a graph. Anglano et al. [7] place erasure-coded data at the network edge by popularity. ADAPT [8] uses machine learning to choose storage locations across several clouds, and Adnan et al. [9] reduce transfer time and cost between distant data centres. SHC-DP [10] places data in hybrid storage and counts the overhead of moving it. ERT [11] uses estimated response time in peer-to-peer storage. Motta et al. [12] forecast access patterns to choose between storage tiers. These papers show that access behaviour is a useful signal, but none of them merges small files.
+
+Six papers improve metadata handling. MARS [13] keeps frequently used HDFS metadata in main memory and moves the rest to auxiliary storage. DirectFS [14] lets clients look up metadata over RDMA, and CrossFS [15] synchronises metadata across domains. Yousif et al. [16] replace the single NameNode with a Raft-based metadata service. Shao et al. [17] balance the metadata load in the Ceph file system, and SwiftKV [18] combines an LSM-tree with a learned index. They change how metadata is stored or served, while merging reduces the number of files that need metadata.
+
+The last three papers concern read performance. Gu et al. [19] improve shared file access on non-volatile memory. DITIS [20] simulates the full path of file requests through tiered storage. LocalityCache [21] caches local parity blocks to avoid slow nodes.
+
+CHAC [2] is the only surveyed paper that merges HDFS small files by access correlation. None of the 21 combines this kind of merging with incremental handling of new files and a joint report of NameNode memory and read performance. This project targets that gap.
 
 
 ## 2. Methodology
@@ -45,17 +58,17 @@ The system works in a loop (Figure 1). Small files arrive in batches and are fir
 
 ### 2.1 Audit-log mining
 
-The miner reads the cmd=open entries of the HDFS audit log. A silence of more than 0.6 seconds ends a session, which represents one job. It counts how often each pair of sensors appears in the same session, then joins the strongest pairs first (greedy union). A pair needs at least three sessions of support, and a cluster may hold at most 20 sensors. In the real-content datasets, a “sensor” is an article or an image album.
+The miner reads the cmd=open entries of the HDFS audit log. A silence of more than 0.6 seconds ends a session, which represents one job. Unlike CHAC [2], which uses request counts and requesting clients, it counts how often each pair of sensors appears in the same session, then joins the strongest pairs first (greedy union). A pair needs at least three sessions of support, and a cluster may hold at most 20 sensors. In the real-content datasets, a “sensor” is an article or an image album.
 
 
 ### 2.2 Incremental merging with online re-mining
 
-The first 70% of the time slices form the initial batch, and the rest arrive in three further batches. Before each new batch is merged, the miner reads the newest part of the audit log and updates the clusters. Recent evidence has priority; sensors not seen recently keep their older grouping. Files are then written to a new container, ordered by cluster and time, and an index records each file’s container, offset and length. Existing containers are left alone. The static variant, coaccess, mines the history once and never updates it, which shows what online re-mining adds.
+The first 70% of the time slices form the initial batch, and the rest arrive in three further batches. Before each new batch is merged, the miner reads the newest part of the audit log and updates the clusters. Recent evidence has priority; sensors not seen recently keep their older grouping. Files are then written to a new container, ordered by cluster and time, and an index records each file’s container, offset and length. Existing containers are left alone, which follows the aim of incremental compaction work [3], [4] to avoid rewriting data. The static variant, coaccess, mines the history once and never updates it, which shows what online re-mining adds.
 
 
 ### 2.3 Problem formulation
 
-Each small file is assigned to exactly one archive so as to minimise J = w1·M + w2·L + w3·R. In the evaluation, M is the number of NameNode objects relative to raw HDFS, L is the blocks read per job relative to raw HDFS, and R is the sealed bytes rewritten relative to an archive that is rebuilt for every batch. We use equal weights of 1/3. Sealed archives may not be rewritten, placement may use only past information, and prefetching is not allowed.
+Each small file is assigned to exactly one archive so as to minimise J = w1·M + w2·L + w3·R. In the evaluation, M is the number of NameNode objects relative to raw HDFS, L is the blocks read per job relative to raw HDFS, and R is the sealed bytes rewritten relative to an archive that is rebuilt for every batch. R is included because moving data has a cost of its own [10]. We use equal weights of 1/3. Sealed archives may not be rewritten, placement may use only past information, and prefetching is not allowed.
 
 
 ### 2.4 Methods compared
@@ -74,7 +87,7 @@ Each small file is assigned to exactly one archive so as to minimise J = w1·M +
 | coaccess | Containers ordered by clusters mined once |
 | online | Proposed method: clusters re-mined before every batch |
 
-The full text of the base paper was not available to us. The cpe2024 baseline is built from the paper’s abstract, so its block limit, bucket size and other details are our own choices. It should be read as an approximation, and its results are not the authors’ published results.
+The full text of the base paper [1] was not available to us. The cpe2024 baseline is built from the paper’s abstract, so its block limit, bucket size and other details are our own choices. It should be read as an approximation, and its results are not the authors’ published results.
 
 
 ## 3. Dataset
@@ -93,7 +106,7 @@ The full text of the base paper was not available to us. The cpe2024 baseline is
 
 Synthetic IoT: each file is one reading of one sensor at one time slice, a JSON record of random size between 1 and 10 KB. This matches the problem statement’s synthetic IoT sensor files. Sensors are secretly grouped into analytics tasks of ten sensors that are always read together. The grouping is used only to create the workload and to score the miner, never by the merger. The share of tasks whose sensors are neighbours in the directory order (locality) is 0.3 by default.
 
-WikiText-2 is a standard language-modelling corpus of good-quality Wikipedia articles [5]. CIFAR-10 contains 60,000 colour images of 32 × 32 pixels in ten object classes [6]. We used them so the merged files contain real text and real images, as the problem statement asks for split Wikipedia pages and an image dataset.
+WikiText-2 is a standard language-modelling corpus of good-quality Wikipedia articles [22]. CIFAR-10 contains 60,000 colour images of 32 × 32 pixels in ten object classes [23]. We used them so the merged files contain real text and real images, as the problem statement asks for split Wikipedia pages and an image dataset.
 
 
 ### 3.2 Preprocessing
@@ -128,7 +141,7 @@ WikiText-2 is a standard language-modelling corpus of good-quality Wikipedia art
 | wiki | 2,000 | 4.5 | Text chunks from 100 WikiText-2 articles |
 | images | 2,000 | 4.5 | CIFAR-10 images saved as PNG |
 
-Training jobs see only the initial batch. Evaluation jobs cover old and new data and are identical for all methods. Adjacent files are fetched in one request only if both were requested, so nothing is read ahead.
+Training jobs see only the initial batch. Evaluation jobs cover old and new data and are identical for all methods. Adjacent files are fetched in one request only if both were requested, so nothing is read ahead. We also add no cache of our own. DirectFS [14] prefetches metadata and LocalityCache [21] depends on caching, so their gains cannot be credited to file layout alone.
 
 Two readers were used. The first is a Python WebHDFS client, which ran all eight experiments. The second is a native Java HDFS client, which can also open HAR and SequenceFile. It ran on five of the runs, with one discarded warm-up pass and three measured passes. Times from the two clients should not be compared with each other.
 
@@ -285,7 +298,7 @@ The object counts above are often converted to memory at 150 bytes each. To chec
 | coaccess | 114 | 17.1 | 7.8 | 13.6 |
 | online | 114 | 17.1 | 7.8 | 8.3 |
 
-The file, directory and block objects of the raw layout took 3.23 MB, against 7.8 KB for each batch layout, about 411 times less. The total heap change is larger because it includes names and other structures. For raw files it was 421 bytes per file, which is more than the 300 bytes of the rule of thumb. For the merged layouts the total is too small to separate from background activity in the NameNode, so differences between them in the last column should be ignored. Online uses the same memory as arrival, path and coaccess.
+The file, directory and block objects of the raw layout took 3.23 MB, against 7.8 KB for each batch layout, about 411 times less. The total heap change is larger because it includes names and other structures. For raw files it was 421 bytes per file, which is more than the 300 bytes of the rule of thumb. For the merged layouts the total is too small to separate from background activity in the NameNode, so differences between them in the last column should be ignored. Online uses the same memory as arrival, path and coaccess. MARS [13] reports about 42% lower memory use than standard HDFS by moving metadata out of main memory. The two results come from different setups and cannot be compared directly, but the approaches could be combined.
 
 At 5 million files, the 150-byte rule gives about 1.5 GB for raw files, and our measured 421 bytes per file gives about 2.1 GB. Scaling the large run’s 544 objects linearly gives about 4.1 MB for the merged layout. All of these are extrapolations, not measurements. The raw files were also kept during the experiments so that every method could be tested; the saving is realised only after they are deleted.
 
@@ -299,12 +312,12 @@ We also checked the NameNode audit log for all eight runs. Every batch container
 
 ## 6. Limitations
 
-- All access patterns are simulated. Real clusters have overlapping jobs from many users, and sessions would also have to be split by client and user.
+- All access patterns are simulated, and we did not find a public HDFS audit log to replay. Real clusters have overlapping jobs from many users, and sessions would also have to be split by client and user.
 - The largest run has 100,000 files, not the 5 million in the problem statement, on a single node with 1 MiB blocks.
 - The cpe2024 baseline is an approximation based on the abstract.
 - Reads use WebHDFS and native Java clients. Spark readers were not implemented.
 - Hadoop 3.5.0 was used instead of 3.3.
-- The index that maps a file to its container is a local JSON file (about 8 MB for 100,000 files), and its lookup time is not included in the latency.
+- The index that maps a file to its container is a local JSON file (about 8 MB for 100,000 files), and its lookup time is not included in the latency. Index cost matters at scale, as [5] and [18] show.
 - New files must stay unmerged until enough jobs have read them. A new sensor with no history starts as its own cluster.
 - Each configuration was built once, so the results do not show variation between builds.
 
@@ -341,14 +354,48 @@ With HDFS running, use ./run_experiment.sh small for one full run, ./run_real.sh
 
 ## References
 
-[1] Liu, Jin, Wang, & Li. (2024). An archive-based method for efficiently handling small file problems in HDFS. Concurrency and Computation: Practice and Experience. https://doi.org/10.1002/cpe.8260
+[1] Liu, J., Jin, S., Wang, D., & Li, H. (2024). An archive-based method for efficiently handling small file problems in HDFS. Concurrency and Computation: Practice and Experience, 36(24), Article e8260. https://doi.org/10.1002/cpe.8260
 
-[2] Chettaoui, H., & Hkiri, F. (2025). Correlation aware solution for merging small files based on similarity and clustering in HDFS. The Journal of Supercomputing, 81(15). https://doi.org/10.1007/s11227-025-07946-9
+[2] Chettaoui, H., & Hkiri, F. (2025). Correlation aware solution for merging small files based on similarity and clustering in HDFS. The Journal of Supercomputing, 81(15), Article 1458. https://doi.org/10.1007/s11227-025-07946-9
 
-[3] Mao, Q., & Hristidis, V. (2025). Enhancing LSM trees merge efficiency via coordinated sorted runs partitioning. Journal of Big Data, 12, Article 252. https://doi.org/10.1186/s40537-025-01298-0
+[3] Essameldin, O., Karim, O., Shrief, O., & Zaky, A. B. (2026). Workload-aware data lakehouse maintenance using hierarchical deep reinforcement learning. Scientific Reports, 16, Article 40365. https://doi.org/10.1038/s41598-026-73588-3
 
-[4] Baek, Y., & Park, J. K. (2026). MARS: Memory-aware metadata management for scalable Hadoop systems. WSEAS Transactions on Computer Research, 14, 208–214. https://doi.org/10.37394/232018.2026.14.18
+[4] Mao, Q., & Hristidis, V. (2025). Enhancing LSM trees merge efficiency via coordinated sorted runs partitioning. Journal of Big Data, 12, Article 252. https://doi.org/10.1186/s40537-025-01298-0
 
-[5] Merity, S., Xiong, C., Bradbury, J., & Socher, R. (2016). Pointer sentinel mixture models (WikiText). arXiv:1609.07843.
+[5] Jiang, J., Yang, M., Qiao, L., Wang, T., & Chen, X. (2025). MIFS: A low overhead and efficient mixture file index management method in flash file system. Journal of Systems Architecture, 162, Article 103387. https://doi.org/10.1016/j.sysarc.2025.103387
 
-[6] Krizhevsky, A. (2009). Learning multiple layers of features from tiny images (CIFAR-10). University of Toronto.
+[6] Chen, J., Wang, N., Li, Z., Liu, Z., & Xiang, D. (2026). HALO: A scalable framework for hotness-aware coding and transformation-efficient placement. Future Generation Computer Systems, 183, Article 108562. https://doi.org/10.1016/j.future.2026.108562
+
+[7] Anglano, C., Canonico, M., Gaeta, R., & Guazzone, M. (2025). Popularity-based data placement in erasure-coded edge storage systems. Cluster Computing, 28, Article 1047. https://doi.org/10.1007/s10586-025-05701-6
+
+[8] Agyekum, J., Mazumdar, S., & Scheich, C. (2025). ADAPT: An effective data-aware multicloud data placement framework. Cluster Computing, 28, Article 825. https://doi.org/10.1007/s10586-025-05546-z
+
+[9] Adnan, A. H., Al-Muqarm, A. M. A., & Abosinnee, A. S. (2025). Network-aware optimization for efficient data placement in geo-distributed cloud systems. Journal of Grid Computing, 23(4), Article 30. https://doi.org/10.1007/s10723-025-09818-1
+
+[10] Wang, W., Peng, B., Yao, J., & Guan, H. (2025). SHC-DP: Software-hardware collaborative in-network data placement for hybrid storage systems. Journal of Systems Architecture, 168, Article 103564. https://doi.org/10.1016/j.sysarc.2025.103564
+
+[11] Pakana, F., Sohrabi, N., Dong, H., Tari, Z., & Moustafa, N. (2025). ERT: Data placement based on estimated response time for P2P storage systems. Journal of Parallel and Distributed Computing, 197, Article 105022. https://doi.org/10.1016/j.jpdc.2024.105022
+
+[12] Motta, F. A. A., Villela, S. M., Bernardino, H. S., Gonçalves, G. D., & Vieira, A. B. (2026). A multiclass cost-latency aware framework for multi-tiered cloud storage optimization via access pattern forecasting. Computer Communications, 249, Article 108437. https://doi.org/10.1016/j.comcom.2026.108437
+
+[13] Baek, Y., & Park, J. K. (2026). MARS: Memory-aware metadata management for scalable Hadoop systems. WSEAS Transactions on Computer Research, 14, 208-214. https://doi.org/10.37394/232018.2026.14.18
+
+[14] Jiang, L., Zhang, Z., Ni, R., & Cai, M. (2025). DirectFS: An RDMA-accelerated distributed file system with CPU-oblivious metadata indexing. Electronics, 14(19), Article 3778. https://doi.org/10.3390/electronics14193778
+
+[15] Ke, Q., Lv, Y., Zhang, Z., Shen, Z., Yu, Y., Chen, H., Song, Z., Gan, X., Li, J., Li, D., Yao, X., Wang, M., & Zhang, Y. (2026). CrossFS: Improving cross-domain file system performance with CRDT-based metadata synchronization. ACM Transactions on Storage, 22(2), Article 16. https://doi.org/10.1145/3777470
+
+[16] Yousif, M., Hadeed, W., & Sultan, N. (2026). Raft-consistent metadata with GPU-accelerated encryption for secure HDFS. Sakarya University Journal of Computer and Information Sciences, 9(4), 1012-1025. https://doi.org/10.35377/saucis.9.106882.1756660
+
+[17] Shao, X., Wang, Y., Li, C., Liang, H., Wang, C., Yan, F., & Xu, Y. (2025). Towards agile and judicious metadata load balancing for Ceph file system via matrix-based modeling. ACM Transactions on Storage, 21(4), Article 34. https://doi.org/10.1145/3721483
+
+[18] Wang, Z., Feng, J., Dun, L., Bao, Z., & Du, C. (2025). SwiftKV: A metadata indexing scheme integrating LSM-tree and learned index for distributed KV stores. Future Internet, 17(9), Article 398. https://doi.org/10.3390/fi17090398
+
+[19] Gu, Q., Wu, C., Zhang, D., Yan, B., Zhou, J., & Yao, J. (2026). Scaling NVMM-based file system on intensive shared file access. Journal of Systems Architecture, 175, Article 103750. https://doi.org/10.1016/j.sysarc.2026.103750
+
+[20] Lucas Filho, E. R., Efstathiou, A., Yang, L., Fu, K., Shen, J., & Herodotou, H. (2025). DITIS: An end-to-end system-level simulator and optimizer for distributed tiered storage. SN Computer Science, 6, Article 746. https://doi.org/10.1007/s42979-025-04275-9
+
+[21] Chen, X., Wu, S., & Xu, Y. (2026). LocalityCache: Toward efficient straggler tolerance in LRC-coded storage via caching local parity blocks. High-Confidence Computing, 6(1), Article 100339. https://doi.org/10.1016/j.hcc.2025.100339
+
+[22] Merity, S., Xiong, C., Bradbury, J., & Socher, R. (2016). Pointer sentinel mixture models. arXiv:1609.07843.
+
+[23] Krizhevsky, A. (2009). Learning multiple layers of features from tiny images. University of Toronto.
