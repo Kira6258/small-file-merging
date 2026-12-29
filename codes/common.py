@@ -38,10 +38,11 @@ EXT = {"iot": "json", "wiki": "txt", "images": "png"}[DATASET]
 TAG = os.environ.get("BD18_TAG", "")
 RUN = DATASET if DATASET != "iot" else SCALE + (f"_{TAG}" if TAG else "")
 
-HOME = Path(__file__).resolve().parent   # project lives in ~/bigdata/project
+CODE = Path(__file__).resolve().parent   # the codes/ folder
+HOME = CODE.parent                       # project root: codes/, outputs/, documents/, website/
 DATA = HOME / "data" / (SCALE if DATASET == "iot" else DATASET) / "raw"
 PLAN = HOME / "plan" / RUN
-RES = HOME / "results" / RUN
+RES = HOME / "outputs" / "results" / RUN
 BUILD = HOME / "build" / RUN
 for d in (PLAN, RES, BUILD):
     d.mkdir(parents=True, exist_ok=True)

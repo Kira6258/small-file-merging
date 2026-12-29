@@ -1,4 +1,4 @@
-"""Builds BD18_Final_Report_Team37.docx and .md. Every table value is read from results/*/ files."""
+"""Builds BD18_Final_Report_Team37.docx and .md. Every table value is read from outputs/results/*/ files."""
 import csv, json, os
 from pathlib import Path
 from docx import Document
@@ -7,7 +7,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
-H = Path(__file__).resolve().parent; R = H / "results"
+H = Path(__file__).resolve().parent.parent; R = H / "outputs" / "results"; DOC = H / "documents"
 FMT = {"blocks_per_job": ".2f", "blocks_per_job_new": ".2f", "cost_J": ".4f", "merge_seconds": ".1f", "latency_ms_per_job": ".1f", "throughput_MBps": ".2f"}
 def rows(run, f="summary.csv"):
     return {r["method"]: {k: format(float(x), FMT[k]) if k in FMT else x for k, x in r.items()} for r in csv.DictReader(open(R / run / f))}
@@ -66,7 +66,7 @@ def fig(img, cap, w=15.5, base=None):
     q = d.add_paragraph(); q.alignment = AL.CENTER; q.paragraph_format.keep_with_next = True
     pic = q.add_run().add_picture(str((base or R / "summary_all") / img), width=Cm(w)); pic._inline.docPr.set("descr", cap)
     c = d.add_paragraph(f"Figure {nf}. {cap}", "Caption"); c.alignment = AL.CENTER
-    md.append(f"\n![{cap}]({'docs' if base else 'results/summary_all'}/{img})\n\n*Figure {nf}. {cap}*\n")
+    md.append(f"\n![{cap}]({'' if base else '../outputs/results/summary_all/'}{img})\n\n*Figure {nf}. {cap}*\n")
 def n(x): return f"{int(float(x)):,}"
 
 # ------------------------------------------------------------------ title page
@@ -104,7 +104,7 @@ p("The last three papers concern read performance. Gu et al. [19] improve shared
 p("CHAC [2] is the only surveyed paper that merges HDFS small files by access correlation. None of the 21 combines this kind of merging with incremental handling of new files and a joint report of NameNode memory and read performance. This project targets that gap.")
 
 h("2. Methodology")
-fig("block_diagram.png", "Block diagram of the proposed system", 16, base=H / "docs")
+fig("block_diagram.png", "Block diagram of the proposed system", 16, base=DOC)
 p("The system works in a loop (Figure 1). Small files arrive in batches and are first stored in HDFS as ordinary files. Analytics jobs read them, and HDFS writes every file open to its audit log. Before the next batch is merged, the miner turns the newest log entries into groups of files that are read together. The merger then writes the batch into one new container, with the files of each group next to each other. Older containers are never touched.")
 h("2.1 Audit-log mining", 2)
 p("The miner reads the cmd=open entries of the HDFS audit log. A silence of more than 0.6 seconds ends a session, which represents one job. Unlike CHAC [2], which uses request counts and requesting clients, it counts how often each pair of sensors appears in the same session, then joins the strongest pairs first (greedy union). A pair needs at least three sessions of support, and a cluster may hold at most 20 sensors. In the real-content datasets, a “sensor” is an article or an image album.")
@@ -215,9 +215,9 @@ p("The next steps are to test with real audit logs, use Spark readers, implement
 
 h("8. GitHub Repository")
 p(f"Committed version: {REPO}")
-p("The repository holds all code, the result files of every run, the charts, this report and an interactive results website (dashboard/index.html). The website can be opened in any browser, or online through GitHub Pages.")
-p("With HDFS running, use ./run_experiment.sh small for one full run, ./run_real.sh wiki or ./run_real.sh images for the real-content data, and ./run_final_checks.sh for the additional baselines and checks.")
-table("Project files", ["File", "Purpose"], [["gen_data.py, gen_real_data.py", "Create the datasets"], ["workload.py", "Runs the simulated jobs"], ["mine.py", "Audit-log mining and online re-mining"], ["build_layouts.py", "Builds all merged layouts"], ["evaluate.py, plot.py, aggregate.py", "WebHDFS evaluation, tables and charts"], ["real_formats.py, FormatBench.java", "Real HAR and SequenceFile baselines"], ["measure_heap.py", "NameNode heap measurement"], ["verify_sealed.py", "Checks that sealed containers were not rewritten"], ["make_report.py", "Builds this report from the result files"]], [6.5, 9.4], left=2)
+p("The repository has four folders. The code is in codes, the result files, charts and logs of every run are in outputs, this report and the block diagram are in documents, and an interactive results website is in website (open index.html in any browser).")
+p("With HDFS running, open the codes folder and use ./run_experiment.sh small for one full run, ./run_real.sh wiki or ./run_real.sh images for the real-content data, and ./run_final_checks.sh for the additional baselines and checks.")
+table("Project files (codes folder)", ["File", "Purpose"], [["gen_data.py, gen_real_data.py", "Create the datasets"], ["workload.py", "Runs the simulated jobs"], ["mine.py", "Audit-log mining and online re-mining"], ["build_layouts.py", "Builds all merged layouts"], ["evaluate.py, plot.py, aggregate.py", "WebHDFS evaluation, tables and charts"], ["real_formats.py, FormatBench.java", "Real HAR and SequenceFile baselines"], ["measure_heap.py", "NameNode heap measurement"], ["verify_sealed.py", "Checks that sealed containers were not rewritten"], ["make_report.py", "Builds this report from the result files"]], [6.5, 9.4], left=2)
 
 h("References")
 REFS = """[1] Liu, J., Jin, S., Wang, D., & Li, H. (2024). An archive-based method for efficiently handling small file problems in HDFS. Concurrency and Computation: Practice and Experience, 36(24), Article e8260. https://doi.org/10.1002/cpe.8260
@@ -255,6 +255,6 @@ for typ, txt in (("begin", None), (None, "PAGE"), ("end", None)):
     else: e.text = txt
     r._r.append(e)
 d.core_properties.title = TITLE; d.core_properties.author = "Team 37"
-d.save(H / "BD18_Final_Report_Team37.docx")
-(H / "BD18_Final_Report_Team37.md").write_text("\n".join(md), encoding="utf-8")
+d.save(DOC / "BD18_Final_Report_Team37.docx")
+(DOC / "BD18_Final_Report_Team37.md").write_text("\n".join(md), encoding="utf-8")
 print("report written")

@@ -49,7 +49,7 @@ CHAC [2] is the only surveyed paper that merges HDFS small files by access corre
 ## 2. Methodology
 
 
-![Block diagram of the proposed system](docs/block_diagram.png)
+![Block diagram of the proposed system](block_diagram.png)
 
 *Figure 1. Block diagram of the proposed system*
 
@@ -194,7 +194,7 @@ The miner recovered the original groups almost perfectly; recall was 0.978 on th
 On the large run, online read 70.9% fewer blocks per job than cpe2024 and 27.9% fewer than static coaccess. All merged layouts removed more than 99% of the NameNode objects, so the memory saving comes from merging itself and not from co-access ordering.
 
 
-![Blocks read per job at three dataset sizes](results/summary_all/scale_blocks.png)
+![Blocks read per job at three dataset sizes](../outputs/results/summary_all/scale_blocks.png)
 
 *Figure 2. Blocks read per job at three dataset sizes*
 
@@ -234,7 +234,7 @@ On the large run, online read 70.9% fewer blocks per job than cpe2024 and 27.9% 
 HAR saved NameNode memory but not time: at 20,000 files it took 31.2 ms per job, compared with 25.4 ms for raw files, because each file is still opened separately. SequenceFile was much faster with a position index than when scanned. The online method was the fastest at both sizes. Real HAR and path order read the same number of blocks at 20,000 files (5.19), and indexed SequenceFile was close to arrival order (4.70 and 4.64). This supports using the two plain orders as stand-ins in the other runs. HAR is read one file at a time through its own file system, while our containers combine adjacent requested files into one read, so part of the latency gap comes from the access method.
 
 
-![Latency per job with the native Java client](results/summary_all/real_formats_latency.png)
+![Latency per job with the native Java client](../outputs/results/summary_all/real_formats_latency.png)
 
 *Figure 3. Latency per job with the native Java client*
 
@@ -256,7 +256,7 @@ HAR saved NameNode memory but not time: at 20,000 files it took 31.2 ms per job,
 Locality is the share of tasks whose sensors are neighbours in the directory order. Path order depends heavily on it, while online hardly changes. Without drift, static coaccess is slightly better than online (1.31 against 1.40 blocks), because the old clusters are still correct and recent logs contain less evidence. Online re-mining is therefore worthwhile only when access patterns change.
 
 
-![Blocks read per job on newly arrived data, with and without drift](results/summary_all/drift_blocks_new.png)
+![Blocks read per job on newly arrived data, with and without drift](../outputs/results/summary_all/drift_blocks_new.png)
 
 *Figure 4. Blocks read per job on newly arrived data, with and without drift*
 
@@ -332,12 +332,12 @@ The next steps are to test with real audit logs, use Spark readers, implement th
 
 Committed version: https://github.com/Kira6258/small-file-merging
 
-The repository holds all code, the result files of every run, the charts, this report and an interactive results website (dashboard/index.html). The website can be opened in any browser, or online through GitHub Pages.
+The repository has four folders. The code is in codes, the result files, charts and logs of every run are in outputs, this report and the block diagram are in documents, and an interactive results website is in website (open index.html in any browser).
 
-With HDFS running, use ./run_experiment.sh small for one full run, ./run_real.sh wiki or ./run_real.sh images for the real-content data, and ./run_final_checks.sh for the additional baselines and checks.
+With HDFS running, open the codes folder and use ./run_experiment.sh small for one full run, ./run_real.sh wiki or ./run_real.sh images for the real-content data, and ./run_final_checks.sh for the additional baselines and checks.
 
 
-**Table 14. Project files**
+**Table 14. Project files (codes folder)**
 
 | File | Purpose |
 |---|---|

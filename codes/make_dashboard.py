@@ -1,10 +1,10 @@
-"""Builds dashboard/index.html: one self-contained results website (no internet needed).
-   Data: results/*/ files, plus the tiny run's layout indexes for the block-level demo
-   (read from plan/tiny when available, otherwise reused from dashboard/demo_data.json)."""
+"""Builds website/index.html: one self-contained results website (no internet needed).
+   Data: outputs/results/*/ files, plus the tiny run's layout indexes for the block-level demo
+   (read from plan/tiny when available, otherwise reused from website/demo_data.json)."""
 import base64, csv, json, os
 from pathlib import Path
 
-H = Path(__file__).resolve().parent; R = H / "results"; OUT = H / "dashboard"; OUT.mkdir(exist_ok=True)
+H = Path(__file__).resolve().parent.parent; R = H / "outputs" / "results"; OUT = H / "website"; OUT.mkdir(exist_ok=True)
 RUNS = ["tiny", "small", "small_loc0", "small_loc08", "small_nodrift", "large", "wiki", "images"]
 def rows(p): return list(csv.DictReader(open(p)))
 data = {"runs": {}, "formats": {}, "heap": rows(R / "small" / "namenode_heap_measured.csv")}
@@ -30,6 +30,6 @@ if (plan / "index_online.json").exists():
     cache.write_text(json.dumps(demo, separators=(",", ":")))
 data["demo"] = json.loads(cache.read_text())
 
-html = (H / "dashboard" / "template.html").read_text(encoding="utf-8")
-(OUT / "index.html").write_text(html.replace("/*DATA*/null", json.dumps(data, separators=(",", ":"))).replace("/*DIAGRAM*/", "data:image/png;base64," + base64.b64encode((H / "docs" / "block_diagram.png").read_bytes()).decode()), encoding="utf-8")
+html = (OUT / "template.html").read_text(encoding="utf-8")
+(OUT / "index.html").write_text(html.replace("/*DATA*/null", json.dumps(data, separators=(",", ":"))).replace("/*DIAGRAM*/", "data:image/png;base64," + base64.b64encode((H / "documents" / "block_diagram.png").read_bytes()).decode()), encoding="utf-8")
 print("saved", OUT / "index.html", f"{(OUT / 'index.html').stat().st_size/1e3:.0f} KB")

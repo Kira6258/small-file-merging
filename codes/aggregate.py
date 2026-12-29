@@ -1,12 +1,12 @@
-"""Step 8: collect every experiment into one table + cross-run charts (results/summary_all/)."""
+"""Step 8: collect every experiment into one table + cross-run charts (outputs/results/summary_all/)."""
 import csv, json
 from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-HOME = Path(__file__).resolve().parent
-R = HOME / "results"; OUT = R / "summary_all"; OUT.mkdir(exist_ok=True)
+HOME = Path(__file__).resolve().parent.parent
+R = HOME / "outputs" / "results"; OUT = R / "summary_all"; OUT.mkdir(exist_ok=True)
 RUNS = [d.name for d in sorted(R.iterdir()) if (d / "summary.csv").exists() and d.name != "tiny_original_run"]
 METHODS = ["raw", "cpe2024", "arrival", "path", "coaccess", "online"]
 COL = {"raw": "#999999", "cpe2024": "#9d755d", "arrival": "#4c78a8", "path": "#72b7b2",

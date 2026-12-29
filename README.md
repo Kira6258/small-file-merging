@@ -9,7 +9,7 @@ This project **mines the HDFS audit log** to find files that are opened together
 so that those files sit next to each other. The grouping is **re-mined before every new batch**, and sealed archives are
 **never rewritten**.
 
-![Block diagram](docs/block_diagram.png)
+![Block diagram](documents/block_diagram.png)
 
 ## Results at a glance (100,000 files)
 
@@ -21,18 +21,19 @@ so that those files sit next to each other. The grouping is **re-mined before ev
 | cpe2024 (base paper, approximation) | 803 | 6.57 | 5.7 ms |
 | **online (proposed)** | **544** | **1.91** | **3.4 ms** |
 
-All results: [the report](BD18_Final_Report_Team37.pdf) and the [results website](dashboard/index.html).
+All results: [the report](documents/BD18_Final_Report_Team37.pdf) and the [results website](website/index.html).
 
-## What is in this repository
+## Folders
 
-| Path | Contents |
+| Folder | Contents |
 |---|---|
-| `BD18_Final_Report_Team37.docx` / `.pdf` | Final report |
-| `dashboard/index.html` | Interactive results website (open in any browser, works offline) |
-| `docs/` | Block diagram, problem statement, literature survey |
-| `results/<run>/` | Raw results of every experiment (CSV / JSON / charts) |
-| `results/summary_all/` | Tables and charts across all runs |
-| `logs/` | Console logs of every run |
+| [`codes/`](codes) | All Python, Java and shell scripts, and `requirements.txt` |
+| [`outputs/results/`](outputs/results) | Result files and charts of every experiment; `summary_all/` compares all runs |
+| [`outputs/logs/`](outputs/logs) | Console logs of every run |
+| [`documents/`](documents) | Final report, study guide, block diagram, problem statement, literature survey |
+| [`website/`](website) | Interactive results website (open `website/index.html` in any browser, works offline) |
+
+## Scripts in `codes/`
 
 | Script | Step |
 |---|---|
@@ -61,6 +62,7 @@ Requirements: Hadoop 3.x (single node is enough) with WebHDFS and the HDFS audit
 
 ```bash
 python3 -m venv ~/bd18env && source ~/bd18env/bin/activate
+cd codes
 pip install -r requirements.txt
 start-dfs.sh
 

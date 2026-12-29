@@ -1,6 +1,6 @@
 """Step 9: REAL Hadoop formats as baselines (hadoop archive = HAR, and SequenceFile).
    Reads the same evaluation jobs from every format through one native Java HDFS client.
-   Needs the layouts of the run to exist (build_layouts.py). Writes results/<run>/real_formats.csv"""
+   Needs the layouts of the run to exist (build_layouts.py). Writes outputs/results/<run>/real_formats.csv"""
 import collections, csv, json, statistics, subprocess, time, urllib.parse
 from common import *
 
@@ -21,7 +21,7 @@ def run(args, log):
     return r.stdout
 
 CP = sh("hadoop classpath").stdout.strip() + ":" + str(W)
-run(["javac", "-cp", CP, "-d", str(W), str(HOME / "FormatBench.java")], "javac.log")
+run(["javac", "-cp", CP, "-d", str(W), str(CODE / "FormatBench.java")], "javac.log")
 JAVA = ["java", "-Dlog4j.logger.org.apache.hadoop=ERROR", "-cp", CP, "FormatBench"]
 sh(f"hdfs dfs -rm -r -f -skipTrash {ROOT}"); sh(f"hdfs dfs -mkdir -p {ROOT}/har {ROOT}/seqfile")
 

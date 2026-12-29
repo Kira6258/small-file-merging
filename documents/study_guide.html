@@ -291,25 +291,30 @@ A job for group A, slices 0–1, reads 4 files:
 <!-- ======================================================= PART C -->
 <div class="part">Part C · The code, file by file</div>
 <h2>16. Folder layout and run order</h2>
-<pre>~/bigdata/project/            (WSL)      D:\college\...\bd18_final\   (Windows copy + git repo)
-├── common.py             settings + HDFS helpers (imported by every script)
-├── gen_data.py           1  IoT files + hidden task groups
-├── gen_real_data.py      1' WikiText-2 / CIFAR-10 files + groups
-├── workload.py           2  training jobs, evaluation job list, live jobs
-├── mine.py               3  audit-log mining (+ online_clusters)
-├── build_layouts.py      4  micro-batch merging for 5 layouts
-├── evaluate.py           5  same jobs on every layout → summary.csv
-├── plot.py               6  per-run chart
-├── real_formats.py + FormatBench.java   real HAR / SequenceFile + Java benchmark
-├── measure_heap.py       measured NameNode heap
-├── verify_sealed.py      audit-log proof of "no rewrites"
-├── aggregate.py          cross-run tables and charts
-├── make_diagram.py / make_report.py / make_dashboard.py   figures, report, website
-├── run_experiment.sh / run_real.sh / run_final_checks.sh  drivers
-├── data/<scale>/raw/s00000/t0000.json …   generated files (not in git)
-├── plan/<run>/          manifest, hidden sets, jobs, pairs, indexes (not in git)
-├── build/<run>/         local container files before upload (not in git)
-└── results/<run>/       summary.csv, build_stats.json, mining_static.json, … (in git)</pre>
+<pre>~/bigdata/project/  (WSL)   and   D:\college\...\bd18_final\  (Windows copy + git repo)
+├── codes/
+│   ├── common.py             settings + HDFS helpers (imported by every script)
+│   ├── gen_data.py           1  IoT files + hidden task groups
+│   ├── gen_real_data.py      1' WikiText-2 / CIFAR-10 files + groups
+│   ├── workload.py           2  training jobs, evaluation job list, live jobs
+│   ├── mine.py               3  audit-log mining (+ online_clusters)
+│   ├── build_layouts.py      4  micro-batch merging for 5 layouts
+│   ├── evaluate.py           5  same jobs on every layout → summary.csv
+│   ├── plot.py               6  per-run chart
+│   ├── real_formats.py + FormatBench.java   real HAR / SequenceFile + Java benchmark
+│   ├── measure_heap.py       measured NameNode heap
+│   ├── verify_sealed.py      audit-log proof of "no rewrites"
+│   ├── aggregate.py          cross-run tables and charts
+│   ├── make_diagram.py / make_report.py / make_dashboard.py   figures, report, website
+│   └── run_experiment.sh / run_real.sh / run_final_checks.sh  drivers
+├── outputs/
+│   ├── results/&lt;run&gt;/     summary.csv, build_stats.json, mining_static.json, …
+│   └── logs/&lt;run&gt;.log     console log of each run
+├── documents/            report, study guide, block diagram, problem statement, survey
+├── website/index.html    results website
+├── data/&lt;scale&gt;/raw/…     generated files (not in git)
+├── plan/&lt;run&gt;/          manifest, hidden sets, jobs, pairs, indexes (not in git)
+└── build/&lt;run&gt;/         local container files before upload (not in git)</pre>
 <p><b>HDFS layout</b>: <code>/bd18_large/raw/s00000/t0000.json</code> (raw), <code>/bd18_large/large/layout_online/b00.bin … b03.bin</code> (merged), <code>/bd18_large/large/formats/har/b00.har</code> and <code>…/seqfile/b00.seq</code> (real formats).</p>
 <p><b>Order in one run</b> (<code>run_experiment.sh</code>): gen_data → upload raw → workload train → workload evalgen → mine → build_layouts (runs the live jobs and online mining inside) → evaluate → plot. Afterwards <code>run_final_checks.sh</code> runs verify_sealed, real_formats and measure_heap.</p>
 
@@ -341,7 +346,7 @@ SCALE = os.environ.get("BD18_SCALE", "tiny")</code></pre>
 <tr><td>META_CAP</td><td class="n">2000</td><td>cpe2024: entries per hash bucket before the bucket count doubles</td></tr>
 </table>
 <h4>Run names and folders</h4>
-<p><code>DATASET</code> (iot, wiki, images) picks the file extension. <code>TAG</code> names variants such as <code>loc0</code>. <code>RUN</code> becomes for example <code>small_loc0</code>, and results go to <code>results/small_loc0</code>, so experiments never overwrite each other. <code>hdfs_dir(m)</code> returns the HDFS folder of each layout.</p>
+<p><code>DATASET</code> (iot, wiki, images) picks the file extension. <code>TAG</code> names variants such as <code>loc0</code>. <code>RUN</code> becomes for example <code>small_loc0</code>, and results go to <code>outputs/results/small_loc0</code>, so experiments never overwrite each other. <code>hdfs_dir(m)</code> returns the HDFS folder of each layout.</p>
 <h4>Helpers</h4>
 <ul>
 <li><code>rel_path(s, t)</code> → <code>"s00042/t0017.json"</code>.</li>
@@ -404,7 +409,7 @@ SENSOR = re.compile(r"/s(\d+)/t\d+\.\w+$")</code></pre>
 <tr><td><code>score(sets, truth)</code></td><td>Pair precision and recall against a hidden truth file. Used only for reporting.</td></tr>
 <tr><td><code>online_clusters(hist, recent)</code></td><td>Two-stage clustering: recent pairs (support ≥ 2) first, then history pairs only between sensors not seen recently.</td></tr>
 </table>
-<p>Running <code>python mine.py</code> does static mining on the training window and writes <code>sensor_sets.json</code> (the clusters), <code>train_pairs.json</code> (pair counts, reused by online mining) and <code>results/&lt;run&gt;/mining_static.json</code> (opens, sessions, clusters, precision, recall).</p>
+<p>Running <code>python mine.py</code> does static mining on the training window and writes <code>sensor_sets.json</code> (the clusters), <code>train_pairs.json</code> (pair counts, reused by online mining) and <code>outputs/results/&lt;run&gt;/mining_static.json</code> (opens, sessions, clusters, precision, recall).</p>
 <p>Check: in tiny, 150 training jobs produced 8,116 opens and exactly <b>150 sessions</b>, so sessionisation recovered every job. It found 10 clusters with precision and recall 1.000.</p>
 
 <h2>22. build_layouts.py: incremental merging</h2>
@@ -439,7 +444,7 @@ edges = [0, T_INIT] + [T_INIT + BATCH * i for i in range(1, (T - T_INIT) // BATC
 <li>Metadata: entries are spread over <code>crc32(name) % buckets</code> files. When the average bucket holds more than 2,000 entries, the bucket count doubles (a "rehash"). The bucket files are uploaded as <code>meta/meta_XXX.json</code>. This is why cpe2024 has more NameNode objects (more archives plus 4–64 metadata files).</li>
 </ul>
 <h4>Bookkeeping</h4>
-<p>It records the planning time and upload time per method, bytes written, containers, and index size. It also records the "rebuild every batch" bytes (Σ cumulative data, the bytes a non-incremental archive would rewrite) and the online mining log. All of this goes to <code>results/&lt;run&gt;/build_stats.json</code>.</p>
+<p>It records the planning time and upload time per method, bytes written, containers, and index size. It also records the "rebuild every batch" bytes (Σ cumulative data, the bytes a non-incremental archive would rewrite) and the online mining log. All of this goes to <code>outputs/results/&lt;run&gt;/build_stats.json</code>.</p>
 <div class="box warn"><b class="t">Trap: why is online's merge time larger?</b>Its planning time includes re-mining, and <code>read_opens</code> scans the whole audit log each time. By the wiki and images runs the log held every earlier experiment, so mining took about 31 s. Reading only the new tail of the log would make this nearly free. It is a prototype cost, not a design cost.</div>
 
 <h2>23. evaluate.py: measuring every layout</h2>
@@ -493,12 +498,12 @@ edges = [0, T_INIT] + [T_INIT + BATCH * i for i in range(1, (T - T_INIT) // BATC
 <ul><li>every container was renamed into place exactly once (<code>written_more_than_once = 0</code>);</li>
 <li>no container was deleted after it was written;</li>
 <li>for cpe2024: no <code>append</code> went to an archive older than the newest one, so sealed archives stayed sealed.</li></ul>
-<p>Result: all 8 runs passed, with 0 writes to sealed files. The result is in <code>results/&lt;run&gt;/sealed_check.json</code>.</p>
+<p>Result: all 8 runs passed, with 0 writes to sealed files. The result is in <code>outputs/results/&lt;run&gt;/sealed_check.json</code>.</p>
 
 <h2>27. The shell scripts</h2>
 <table>
 <tr><th>Script</th><th>What it does</th></tr>
-<tr><td><code>run_experiment.sh &lt;scale&gt; [tag] [locality] [drift]</code></td><td><code>set -euo pipefail</code> (stop at the first error), activate the venv, export the settings, log everything to <code>logs/&lt;run&gt;.log</code> with <code>tee</code>, upload the raw files only if they are not already in HDFS (<code>hdfs dfs -put -t 8</code> = 8 upload threads), save NameNode stats, then run all steps.</td></tr>
+<tr><td><code>run_experiment.sh &lt;scale&gt; [tag] [locality] [drift]</code></td><td><code>set -euo pipefail</code> (stop at the first error), activate the venv, export the settings, log everything to <code>outputs/logs/&lt;run&gt;.log</code> with <code>tee</code>, upload the raw files only if they are not already in HDFS (<code>hdfs dfs -put -t 8</code> = 8 upload threads), save NameNode stats, then run all steps.</td></tr>
 <tr><td><code>run_real.sh wiki|images</code></td><td>The same for the real datasets, using gen_real_data.py.</td></tr>
 <tr><td><code>run_final_checks.sh</code></td><td>verify_sealed for all 8 runs, real_formats for small, wiki, images and large, and measure_heap on small.</td></tr>
 </table>
@@ -506,11 +511,11 @@ edges = [0, T_INIT] + [T_INIT + BATCH * i for i in range(1, (T - T_INIT) // BATC
 
 <h2>28. plot.py, aggregate.py, make_*.py and the website</h2>
 <ul>
-<li><b>plot.py</b>: a 5-panel bar chart per run (<code>results/&lt;run&gt;/results.png</code>).</li>
-<li><b>aggregate.py</b>: combines all runs into <code>results/summary_all/</code>: <code>all_runs.csv</code>, <code>tables.md</code> and charts for scale, locality, drift and real-format latency.</li>
+<li><b>plot.py</b>: a 5-panel bar chart per run (<code>outputs/results/&lt;run&gt;/results.png</code>).</li>
+<li><b>aggregate.py</b>: combines all runs into <code>outputs/results/summary_all/</code>: <code>all_runs.csv</code>, <code>tables.md</code> and charts for scale, locality, drift and real-format latency.</li>
 <li><b>make_diagram.py</b>: draws the block diagram with matplotlib.</li>
 <li><b>make_report.py</b>: builds the Word report (python-docx) directly from the result files, so every number in the report comes from the data.</li>
-<li><b>make_dashboard.py</b> + <code>dashboard/template.html</code>: inserts all results, the diagram (as base64) and the tiny run's real indexes into one HTML file that works offline. The "live block view" recomputes the touched blocks in the browser from the real (container, offset, length) entries.</li>
+<li><b>make_dashboard.py</b> + <code>website/template.html</code>: inserts all results, the diagram (as base64) and the tiny run's real indexes into one HTML file that works offline. The "live block view" recomputes the touched blocks in the browser from the real (container, offset, length) entries.</li>
 </ul>
 
 <!-- ======================================================= PART D -->
@@ -568,7 +573,7 @@ edges = [0, T_INIT] + [T_INIT + BATCH * i for i in range(1, (T - T_INIT) // BATC
 <li><b>Latency and throughput</b> follow the requests: 23.5 ms against 58.0 ms, and 6.54 MB/s against 2.65.</li>
 <li><b>Cost J</b>: online has the lowest J in every IoT run with drift.</li>
 </ul>
-<img src="../results/summary_all/scale_blocks.png" style="width:78%">
+<img src="../outputs/results/summary_all/scale_blocks.png" style="width:78%">
 <div class="cap">Figure 2. Blocks per job at three scales.</div>
 
 <h2>32. Real HAR and SequenceFile (native Java client, ms per job)</h2>
@@ -584,7 +589,7 @@ edges = [0, T_INIT] + [T_INIT + BATCH * i for i in range(1, (T - T_INIT) // BATC
 <li><b>An indexed SequenceFile</b> is decent (11.7 ms) but still arrival-ordered.</li>
 <li><b>Validation:</b> on tiny, real HAR touches 3.68 blocks per job, exactly like our <code>path</code> layout, and the indexed SequenceFile touches 2.70, exactly like <code>arrival</code>. So our simple stand-ins behave like the real formats.</li>
 </ul>
-<img src="../results/summary_all/real_formats_latency.png" style="width:80%">
+<img src="../outputs/results/summary_all/real_formats_latency.png" style="width:80%">
 <div class="cap">Figure 3. Latency per job with the native Java client.</div>
 
 <h2>33. Locality and drift (20,000 files)</h2>
@@ -707,7 +712,7 @@ edges = [0, T_INIT] + [T_INIT + BATCH * i for i in range(1, (T - T_INIT) // BATC
 <p class="q">How would you scale this to a real cluster?</p><p class="a">Stream the audit log (for example through Kafka), mine incrementally on the new tail, run merging as a Spark job per batch, store the index in HDFS or HBase, and use 128 MB containers.</p>
 <p class="q">How would deletes be handled?</p><p class="a">Mark files as deleted in the index; when a container is mostly deleted, compact it in the background. We did not implement this.</p>
 <p class="q">How long does it take to run?</p><p class="a">tiny about 10 min, small about 30 min, large 1 h 24 min (35 min of it uploading 100,000 files).</p>
-<p class="q">How do I reproduce it?</p><p class="a"><code>start-dfs.sh</code>, then <code>./run_experiment.sh tiny</code> (or small or large), <code>./run_real.sh wiki</code>, <code>./run_final_checks.sh</code>, <code>python aggregate.py</code>.</p>
+<p class="q">How do I reproduce it?</p><p class="a"><code>start-dfs.sh</code>, then in the <code>codes</code> folder <code>./run_experiment.sh tiny</code> (or small or large), <code>./run_real.sh wiki</code>, <code>./run_final_checks.sh</code>, <code>python aggregate.py</code>.</p>
 
 <h3>WHEN questions</h3>
 <p class="q">When does re-mining happen?</p><p class="a">Before every new batch (batches 1, 2 and 3), after live jobs have read the new raw files.</p>
@@ -722,7 +727,7 @@ edges = [0, T_INIT] + [T_INIT + BATCH * i for i in range(1, (T - T_INIT) // BATC
 <p class="q">Where is the audit log?</p><p class="a"><code>/usr/local/hadoop/logs/hdfs-audit.log</code> (plus rolled copies <code>.1</code>, <code>.2</code>, …).</p>
 <p class="q">Where are the merged containers?</p><p class="a">In HDFS at <code>/bd18_&lt;scale&gt;/&lt;run&gt;/layout_&lt;method&gt;/b00.bin … b03.bin</code>.</p>
 <p class="q">Where is the index?</p><p class="a"><code>plan/&lt;run&gt;/index_&lt;method&gt;.json</code> on the client; in production it would be in HDFS or a key-value store.</p>
-<p class="q">Where are the results?</p><p class="a"><code>results/&lt;run&gt;/</code> per run and <code>results/summary_all/</code> across runs; also on the website and in the report.</p>
+<p class="q">Where are the results?</p><p class="a"><code>outputs/results/&lt;run&gt;/</code> per run and <code>outputs/results/summary_all/</code> across runs; also on the website and in the report.</p>
 <p class="q">Where in the code is the online step?</p><p class="a"><code>build_layouts.py</code>, the <code>if bi &gt; 0:</code> block of the main loop, which calls <code>workload.run_live</code>, <code>mine.read_opens</code>, <code>mine.sessionize</code> and <code>mine.online_clusters</code>.</p>
 <p class="q">Where is the sort key that makes the layout co-access-driven?</p><p class="a"><code>ORDER["online"]</code> in <code>build_layouts.py</code>: <code>(cluster, time // BUCKET, time, sensor)</code>.</p>
 <p class="q">Where does the method fit in a real data pipeline?</p><p class="a">Between ingestion (files landing in a staging folder) and analytics (Spark or Hive reading them), as a background merge service next to HDFS.</p>
@@ -783,19 +788,19 @@ edges = [0, T_INIT] + [T_INIT + BATCH * i for i in range(1, (T - T_INIT) // BATC
 
 <h2>41. Demo script (about 5 minutes)</h2>
 <ol>
-<li>Open <code>dashboard/index.html</code> and read the four headline tiles.</li>
+<li>Open <code>website/index.html</code> and read the four headline tiles.</li>
 <li>Walk through the block diagram, boxes 1 → 7, using section 7 of this guide.</li>
 <li>In the live block view, press ▶ a few times. Point out that the blue blocks are fewer for <i>online</i> and compare the averages (online 1.83, arrival 2.70, path 3.68).</li>
 <li>In Compare methods, switch to "scattered groups": path order gets worse while online stays the same. Then switch to "no drift" and admit that mining once is as good there.</li>
 <li>Show the real HAR and SequenceFile chart: HAR is slowest.</li>
 <li>Optional, live in WSL:
 <pre>start-dfs.sh
-cd ~/bigdata/project && ./run_experiment.sh tiny
+cd ~/bigdata/project/codes && ./run_experiment.sh tiny
 grep cmd=open $HADOOP_HOME/logs/hdfs-audit.log | tail -3
 hdfs dfs -ls -R /bd18_tiny/tiny</pre>
 Then open <code>http://localhost:9870</code> → Utilities → Browse the file system.</li>
 <li>Show the GitHub repository and its commit history.</li>
 </ol>
-<p class="small">Generated from the project's code and result files. All numbers come from results/ in the repository.</p>
+<p class="small">Generated from the project's code and result files. All numbers come from outputs/results/ in the repository.</p>
 </body>
 </html>

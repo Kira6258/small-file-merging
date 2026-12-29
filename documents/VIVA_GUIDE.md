@@ -108,7 +108,7 @@ Copied each layout into an empty HDFS folder and used `jcmd GC.class_histogram` 
 
 ## 7. Demo plan for the teacher (about 5 minutes)
 
-1. **Open the results website**: `dashboard/index.html` (double-click, works offline) or the GitHub Pages link.
+1. **Open the results website**: `website/index.html` (double-click, works offline) or the GitHub Pages link.
 2. **Headline tiles** (top): memory 201,001 → 544; blocks 1.91 vs 6.57; latency 3.4 ms vs HAR 49.3 ms; 0 rewrites.
 3. **How it works**: walk through the block diagram, boxes 1 → 7.
 4. **Live block view**: click ▶ a few times. Show how the blue blocks (what a job must read) are fewer and closer together for *online*. Point to the "avg" numbers: online 1.83 vs arrival 2.70, path 3.68.
@@ -117,7 +117,7 @@ Copied each layout into an empty HDFS folder and used `jcmd GC.class_histogram` 
 7. **Optional live run** (only if HDFS is set up and you have ~10 min):
    ```bash
    start-dfs.sh
-   cd ~/bigdata/project && ./run_experiment.sh tiny
+   cd ~/bigdata/project/codes && ./run_experiment.sh tiny
    ```
    Show the audit log lines: `grep cmd=open $HADOOP_HOME/logs/hdfs-audit.log | tail -3`, and the HDFS layout folders: `hdfs dfs -ls -R /bd18_tiny/tiny`.
 8. **GitHub**: show the repository and the commit.

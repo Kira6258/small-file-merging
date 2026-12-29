@@ -1,4 +1,5 @@
-"""Draws the methodology block diagram (docs/block_diagram.png)."""
+"""Draws the methodology block diagram (documents/block_diagram.png)."""
+from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -31,5 +32,5 @@ arrow((55.2, 24), (48.2, 24), "layouts", ly=1.6)
 arrow((71, 36.2), (71, 43.2), "new files are read →\nlog grows", lx=-9.5, ly=-1)
 ax.text(60, 4.5, "Loop: each arriving batch is first read as raw files, then re-mined and merged; old containers stay untouched",
         ha="center", fontsize=9, color="#555")
-plt.tight_layout(); plt.savefig("docs/block_diagram.png", dpi=180)
-print("saved docs/block_diagram.png")
+plt.tight_layout(); plt.savefig(Path(__file__).resolve().parent.parent / "documents" / "block_diagram.png", dpi=180)
+print("saved documents/block_diagram.png")
